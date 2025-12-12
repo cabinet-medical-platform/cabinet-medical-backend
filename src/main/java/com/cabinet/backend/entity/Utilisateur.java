@@ -67,4 +67,7 @@ public class Utilisateur {
     void prePersist() {
         if (actif == null) actif = true;
     }
+
+    public UUID getId() { return id; }
+    public String getLogin() { return login; }
 }

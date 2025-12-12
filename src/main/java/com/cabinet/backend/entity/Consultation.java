@@ -61,4 +61,9 @@ public class Consultation {
     @ManyToOne
     @JoinColumn(name = "dossier_medical_id")
     private DossierMedical dossierMedical;
+
+    public DossierMedical getDossierMedical() { return dossierMedical; }
+    public java.util.Date getDateConsultation() { return dateConsultation; }
+    public String getDiagnostic() { return diagnostic; }
+    public com.cabinet.backend.enums.TypeConsultation getType() { return type; }
 }

@@ -21,13 +21,13 @@ public class PatientMapper {
     }
 
     public Patient toEntity(PatientDto dto) {
-        return Patient.builder()
-                .nom(dto.getNom())
-                .prenom(dto.getPrenom())
-                .cin(dto.getCin())
-                .dateNaissance(dto.getDateNaissance())
-                .tel(dto.getTel())
-                .build();
+        Patient p = new Patient();
+        p.setNom(dto.getNom());
+        p.setPrenom(dto.getPrenom());
+        p.setCin(dto.getCin());
+        p.setDateNaissance(dto.getDateNaissance());
+        p.setTel(dto.getTel());
+        return p;
     }
 
     public void updateEntity(PatientDto dto, Patient entity) {

@@ -57,4 +57,10 @@ public class RendezVous {
     public void changerStatut(StatutRdv nouveau) {
         this.statut = nouveau;
     }
+
+    public java.time.LocalTime getHeureRdv() { return heureRdv; }
+    public Patient getPatient() { return patient; }
+    public Consultation getConsultation() { return consultation; }
+    public StatutRdv getStatut() { return statut; }
+    public java.util.UUID getIdRendezVous() { return idRendezVous; }
 }

@@ -56,4 +56,11 @@ public class Patient {
     private List<RendezVous> rendezVous;
 
     
+    public java.util.UUID getId() { return id; }
+    public String getNom() { return nom; }
+    public String getPrenom() { return prenom; }
+    public String getCin() { return cin; }
+    public DossierMedical getDossierMedical() { return dossierMedical; }
+    public java.util.Date getDateNaissance() { return dateNaissance; }
+    public String getTel() { return tel; }
 }
