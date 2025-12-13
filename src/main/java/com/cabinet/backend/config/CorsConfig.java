@@ -16,8 +16,7 @@ public class CorsConfig {
 
         // ORIGINES AUTORISÉES
         config.setAllowedOriginPatterns(List.of(
-                "http://localhost:5173" // Frontend local
-
+                "http://localhost:3000"
         ));
 
         // MÉTHODES AUTORISÉES
