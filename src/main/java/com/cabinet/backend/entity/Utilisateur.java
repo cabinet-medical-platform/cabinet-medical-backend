@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -27,9 +27,6 @@ public class Utilisateur {
     @GeneratedValue
     private UUID id;
 
-    @NotBlank
-    @Column(unique = true, nullable = false)
-    private String login;
 
     @NotBlank
     @Column(nullable = false)
@@ -52,22 +49,15 @@ public class Utilisateur {
     private RoleUtilisateur role;
 
     @CreationTimestamp
-    @Temporal(TemporalType.TIMESTAMP)
     @Column(nullable = false, updatable = false)
-    private Date dateCreation;
+    private LocalDate dateCreation;
 
     @Column(nullable = false)
     private Boolean actif;
-
-    @ManyToOne
-    @JoinColumn(name = "cabinet_id")
-    private Cabinet cabinet;
 
     @PrePersist
     void prePersist() {
         if (actif == null) actif = true;
     }
 
-    public UUID getId() { return id; }
-    public String getLogin() { return login; }
 }

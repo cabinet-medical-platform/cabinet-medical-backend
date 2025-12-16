@@ -1,26 +1,26 @@
 package com.cabinet.backend.mapper;
 
-
-
-import com.cabinet.backend.dto.PatientDto;
+import com.cabinet.backend.dto.PatientDTO;
 import com.cabinet.backend.entity.Patient;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PatientMapper {
 
-    public PatientDto toDto(Patient entity) {
-        PatientDto dto = new PatientDto();
-        dto.setId(entity.getId());
-        dto.setNom(entity.getNom());
-        dto.setPrenom(entity.getPrenom());
-        dto.setCin(entity.getCin());
-        dto.setDateNaissance(entity.getDateNaissance());
-        dto.setTel(entity.getTel());
-        return dto;
+    public PatientDTO toDto(Patient entity) {
+        if (entity == null) return null;
+        return PatientDTO.builder()
+                .id(entity.getId())
+                .nom(entity.getNom())
+                .cin(entity.getCin())
+                .dernierVisite(null)
+                .condition(null)
+                .dossierMedicalId(entity.getDossierMedical() != null ? entity.getDossierMedical().getIdDossier() : null)
+                .build();
     }
 
-    public Patient toEntity(PatientDto dto) {
+    public Patient toEntity(PatientDTO dto) {
+        if (dto == null) return null;
         Patient p = new Patient();
         p.setNom(dto.getNom());
         p.setPrenom(dto.getPrenom());
@@ -30,7 +30,8 @@ public class PatientMapper {
         return p;
     }
 
-    public void updateEntity(PatientDto dto, Patient entity) {
+    public void updateEntity(PatientDTO dto, Patient entity) {
+        if (dto == null || entity == null) return;
         entity.setNom(dto.getNom());
         entity.setPrenom(dto.getPrenom());
         entity.setCin(dto.getCin());

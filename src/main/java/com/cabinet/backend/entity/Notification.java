@@ -1,6 +1,7 @@
 package com.cabinet.backend.entity;
 
 import com.cabinet.backend.enums.NotificationType;
+import com.cabinet.backend.enums.NotificationStatut;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,7 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -28,15 +29,28 @@ public class Notification {
 
     private String message;
 
+    @Enumerated(EnumType.STRING)
+    private NotificationStatut statut;
+
     private String patientNom;
 
     private boolean lue;
 
-    private Date dateNotification;
+    private LocalDate dateNotification;
 
     @ManyToOne
     @JoinColumn(name = "medecin_id")
     private Medecin medecin;
+
+    @ManyToOne
+    @JoinColumn(name = "patient_id")
+    private Patient patient;
+
+    @ManyToOne
+    @JoinColumn(name = "secretaire_id")
+    private Secretaire secretaire;
+
+    private LocalDate readAt;
 
 
 }

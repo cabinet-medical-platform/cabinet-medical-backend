@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,16 +27,14 @@ public class Ordonnance {
     @Enumerated(EnumType.STRING)
     private OrdonnanceType type;
 
-    @Temporal(TemporalType.DATE)
-    private Date date;
+    private LocalDate date;
 
     @Column(columnDefinition = "TEXT")
     private String contenu;
 
     @CreationTimestamp
-    @Temporal(TemporalType.TIMESTAMP)
     @Column(nullable = false, updatable = false)
-    private Date dateCreation;
+    private LocalDate dateCreation;
 
     @ManyToOne
     @JoinColumn(name = "consultation_id")

@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,22 +36,27 @@ public class Cabinet {
     private String siege;
 
     @CreationTimestamp
-    @Temporal(TemporalType.TIMESTAMP)
     @Column(nullable = false, updatable = false)
-    private Date dateCreation;
+    private LocalDate dateCreation;
 
     @UpdateTimestamp
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date dateModification;
+    private LocalDate dateModification;
 
     @Column(nullable = false)
     private Boolean actif;
 
+    @OneToOne(mappedBy = "cabinet", optional = false)
+    private Medecin medecin;
+
     @OneToMany(mappedBy = "cabinet")
-    private List<Utilisateur> utilisateurs;
+    private List<Secretaire> secretaires;
 
     @OneToMany(mappedBy = "cabinet")
     private List<Patient> patients;
+
+    @ManyToOne
+    @JoinColumn(name = "admin_id")
+    private Administrateur adminCreateur;
 
     @PrePersist
     void prePersist() {

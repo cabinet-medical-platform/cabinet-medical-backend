@@ -1,6 +1,6 @@
 package com.cabinet.backend.service.impl;
 
-import com.cabinet.backend.dto.PatientDto;
+import com.cabinet.backend.dto.PatientDTO;
 import com.cabinet.backend.entity.Patient;
 import com.cabinet.backend.mapper.PatientMapper;
 import com.cabinet.backend.repository.PatientRepository;
@@ -22,7 +22,7 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
-    public List<PatientDto> getAll() {
+    public List<PatientDTO> getAll() {
         return repository.findAll()
                 .stream()
                 .map(mapper::toDto)
@@ -30,21 +30,21 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
-    public PatientDto getById(UUID id) {
+    public PatientDTO getById(UUID id) {
         Patient p = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Patient introuvable"));
         return mapper.toDto(p);
     }
 
     @Override
-    public PatientDto add(PatientDto dto) {
+    public PatientDTO add(PatientDTO dto) {
         Patient entity = mapper.toEntity(dto);
         repository.save(entity);
         return mapper.toDto(entity);
     }
 
     @Override
-    public PatientDto update(UUID id, PatientDto dto) {
+    public PatientDTO update(UUID id, PatientDTO dto) {
         Patient entity = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Patient introuvable"));
 

@@ -2,11 +2,15 @@ package com.cabinet.backend.controller;
 
 import com.cabinet.backend.dto.*;
 import com.cabinet.backend.service.MedecinDashboardService;
-import org.springframework.security.access.prepost.PreAuthorize;
+import com.cabinet.backend.service.impl.MedecinDashboardServiceImpl;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.List;
 
@@ -14,45 +18,60 @@ import java.util.List;
 @RequestMapping("/api/medecin")
 public class MedecinDashboardController {
 
-    private final MedecinDashboardService service;
+    private final MedecinDashboardServiceImpl service;
 
     public MedecinDashboardController(MedecinDashboardService service) {
-        this.service = service;
+        this.service = (MedecinDashboardServiceImpl) service;
     }
 
-    @PreAuthorize("hasRole('MEDECIN')")
     @GetMapping("/dashboard/stats")
     public MedecinStatsDTO stats() {
         return service.getStats();
     }
 
-    @PreAuthorize("hasRole('MEDECIN')")
     @GetMapping("/rendez-vous/today")
     public List<RendezVousDTO> rendezVousToday() {
         return service.getRendezVousToday();
     }
 
-    @PreAuthorize("hasRole('MEDECIN')")
     @GetMapping("/notifications")
     public List<NotificationDTO> notifications() {
         return service.getNotifications();
     }
 
-    @PreAuthorize("hasRole('MEDECIN')")
     @GetMapping("/patients")
     public List<PatientDTO> patients() {
         return service.getPatients();
     }
 
-    @PreAuthorize("hasRole('MEDECIN')")
     @GetMapping("/patients/search")
     public List<PatientDTO> search(@RequestParam("query") String query) {
         return service.searchPatients(query);
     }
 
-    @PreAuthorize("hasRole('MEDECIN')")
     @GetMapping("/activite-mois")
     public ActiviteMoisDTO activiteMois() {
         return service.getActiviteMois();
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<MedecinProfileDTO> profile(@RequestParam(value = "medecinId", required = false) java.util.UUID medecinId) {
+        MedecinProfileDTO dto = service.getProfile(medecinId);
+        if (dto == null) return ResponseEntity.status(404).build();
+        return ResponseEntity.ok(dto);
+    }
+
+    @PatchMapping("/notifications/{id}/lu")
+    public ResponseEntity<NotificationDTO> markLu(@PathVariable("id") java.util.UUID id) {
+        NotificationDTO dto = service.markNotificationLu(id);
+        if (dto == null) return ResponseEntity.status(404).build();
+        return ResponseEntity.ok(dto);
+    }
+
+    @PostMapping("/notifications/{id}/examiner")
+    public ResponseEntity<ConsultationStartDTO> examiner(@PathVariable("id") java.util.UUID id) {
+        ConsultationStartDTO dto = service.examinerNotification(id);
+        if (dto == null) return ResponseEntity.status(409).build();
+        return ResponseEntity.status(201).body(dto);
     }
 }

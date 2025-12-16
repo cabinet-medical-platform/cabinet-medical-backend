@@ -2,7 +2,7 @@ package com.cabinet.backend.controller;
 
 
 
-import com.cabinet.backend.dto.PatientDto;
+import com.cabinet.backend.dto.PatientDTO;
 import com.cabinet.backend.service.PatientService;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,22 +20,22 @@ public class PatientController {
     }
 
     @GetMapping
-    public List<PatientDto> getAll() {
+    public List<PatientDTO> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public PatientDto getById(@PathVariable UUID id) {
+    public PatientDTO getById(@PathVariable UUID id) {
         return service.getById(id);
     }
 
     @PostMapping
-    public PatientDto add(@RequestBody PatientDto dto) {
+    public PatientDTO add(@RequestBody PatientDTO dto) {
         return service.add(dto);
     }
 
     @PutMapping("/{id}")
-    public PatientDto update(@PathVariable UUID id, @RequestBody PatientDto dto) {
+    public PatientDTO update(@PathVariable UUID id, @RequestBody PatientDTO dto) {
         return service.update(id, dto);
     }
 

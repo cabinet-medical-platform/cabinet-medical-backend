@@ -2,14 +2,13 @@ package com.cabinet.backend.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.NotNull;
 import com.cabinet.backend.enums.TypeConsultation;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,8 +28,7 @@ public class Consultation {
     @Enumerated(EnumType.STRING)
     private TypeConsultation type;
 
-    @Temporal(TemporalType.DATE)
-    private Date dateConsultation;
+    private LocalDate dateConsultation;
 
     @Column(columnDefinition = "TEXT")
     private String examenClinique;
@@ -62,8 +60,4 @@ public class Consultation {
     @JoinColumn(name = "dossier_medical_id")
     private DossierMedical dossierMedical;
 
-    public DossierMedical getDossierMedical() { return dossierMedical; }
-    public java.util.Date getDateConsultation() { return dateConsultation; }
-    public String getDiagnostic() { return diagnostic; }
-    public com.cabinet.backend.enums.TypeConsultation getType() { return type; }
 }

@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -28,8 +28,7 @@ public class Facture {
     @Enumerated(EnumType.STRING)
     private ModePaiement modePaiement;
 
-    @Temporal(TemporalType.DATE)
-    private Date dateFacture;
+    private LocalDate dateFacture;
 
     
 
