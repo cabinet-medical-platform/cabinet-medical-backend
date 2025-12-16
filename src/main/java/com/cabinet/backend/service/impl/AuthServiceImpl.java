@@ -26,7 +26,7 @@ public class AuthServiceImpl implements AuthService {
                 .findByEmail(request.email())
                 .orElseThrow(() -> new RuntimeException("Invalid credentials"));
 
-        if (!request.password().equals(user.getPassword())) {
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new RuntimeException("Invalid credentials");
         }
 
