@@ -17,11 +17,12 @@ public class AuthController {
 
     private final AuthService authService;
     private final PasswordResetService passwordResetService;
-
+    //login
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
         return authService.login(request);
     }
+    //forget-password
     @PostMapping("/forget-password")
     public void forgetPassword(@RequestBody ForgetPasswordRequest request) {
         passwordResetService.generateAndSendOtp(request.getEmail());
