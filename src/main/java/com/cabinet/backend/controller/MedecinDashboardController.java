@@ -34,6 +34,11 @@ public class MedecinDashboardController {
         return service.getRendezVousToday();
     }
 
+    @GetMapping("/rendez-vous")
+    public List<RendezVousDTO> rendezVousByDate(@RequestParam(value = "date", required = false) java.time.LocalDate date) {
+        return service.getRendezVousByDate(date);
+    }
+
     @GetMapping("/notifications")
     public List<NotificationDTO> notifications() {
         return service.getNotifications();

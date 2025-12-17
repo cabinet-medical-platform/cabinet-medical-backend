@@ -88,6 +88,18 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
     }
 
     @Override
+    public List<RendezVousDTO> getRendezVousByDate(LocalDate date) {
+        Medecin medecin = currentMedecin();
+        if (medecin == null) return List.of();
+        LocalDate targetDate = (date != null) ? date : LocalDate.now();
+        return rendezVousRepository.findByMedecinIdAndDateRVOrderByHeureRdvAsc(medecin.getId(), targetDate)
+                .stream()
+                .sorted(Comparator.comparing(RendezVous::getHeureRdv, Comparator.nullsLast(LocalTime::compareTo)))
+                .map(rendezVousMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<NotificationDTO> getNotifications() {
         Medecin medecin = currentMedecin();
         if (medecin == null) return List.of();

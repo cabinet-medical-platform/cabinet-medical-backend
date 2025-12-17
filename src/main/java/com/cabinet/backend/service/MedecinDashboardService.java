@@ -7,6 +7,7 @@ import java.util.List;
 public interface MedecinDashboardService {
     MedecinStatsDTO getStats();
     List<RendezVousDTO> getRendezVousToday();
+    List<RendezVousDTO> getRendezVousByDate(java.time.LocalDate date);
     List<NotificationDTO> getNotifications();
     List<NotificationDTO> getNotificationsByMedecin(java.util.UUID medecinId);
     NotificationDTO markNotificationLu(java.util.UUID notificationId);
