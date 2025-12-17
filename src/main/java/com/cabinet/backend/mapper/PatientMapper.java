@@ -1,7 +1,5 @@
 package com.cabinet.backend.mapper;
 
-
-
 import com.cabinet.backend.dto.PatientDto;
 import com.cabinet.backend.entity.Patient;
 import org.springframework.stereotype.Component;
@@ -9,6 +7,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class PatientMapper {
 
+    // ✅ Méthodes NON-STATIC
     public PatientDto toDto(Patient entity) {
         PatientDto dto = new PatientDto();
         dto.setId(entity.getId());
