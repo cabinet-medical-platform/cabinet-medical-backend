@@ -28,6 +28,7 @@ public class Utilisateur {
     private UUID id;
 
 
+
     @NotBlank
     @Column(nullable = false)
     private String password;

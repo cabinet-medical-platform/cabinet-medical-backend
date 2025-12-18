@@ -2,6 +2,7 @@ package com.cabinet.backend.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import com.cabinet.backend.enums.TypeConsultation;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,6 +29,7 @@ public class Consultation {
     @Enumerated(EnumType.STRING)
     private TypeConsultation type;
 
+    @Temporal(TemporalType.DATE)
     private LocalDate dateConsultation;
 
     @Column(columnDefinition = "TEXT")
@@ -59,5 +61,4 @@ public class Consultation {
     @ManyToOne
     @JoinColumn(name = "dossier_medical_id")
     private DossierMedical dossierMedical;
-
 }
