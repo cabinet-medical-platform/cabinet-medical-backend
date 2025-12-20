@@ -1,8 +1,6 @@
 package com.cabinet.backend.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,6 +21,10 @@ public class Medecin extends Utilisateur {
     @NotBlank
     @Column(unique = true, nullable = false)
     private String numeroLicence;
+
+    @OneToOne(optional = false)
+    @JoinColumn(name = "cabinet_id", unique = true, nullable = false)
+    private Cabinet cabinet;
 
     public void consulterPatient() {}
     public void enregistrerConsultation() {}

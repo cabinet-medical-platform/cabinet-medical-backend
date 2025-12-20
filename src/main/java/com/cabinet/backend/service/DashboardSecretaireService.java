@@ -1,8 +1,8 @@
 package com.cabinet.backend.service;
 
-import com.cabinet.backend.dto.DashboardSecretaireResponse;
+import com.cabinet.backend.dto.DashboardSecretaireDTO;
 
 public interface DashboardSecretaireService {
 
-    DashboardSecretaireResponse getDashboardSecretaire();
+    DashboardSecretaireDTO loadDashboard();
 }

@@ -24,23 +24,32 @@ public class RendezVous {
 
     @Id
     @GeneratedValue
+    @Column(name = "id_rendez_vous")
     private UUID idRendezVous;
 
     @NotNull
     @Enumerated(EnumType.STRING)
+    @Column(name = "motif")
     private MotifRendezVous motif;
+
+    @Column(name = "daterv")
 
     private LocalDate dateRV;
 
+    @Column(name = "heure_rdv")
     private LocalTime heureRdv;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "statut", nullable = false)
     private StatutRdv statut;
-
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "patient_id")
     private Patient patient;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "cabinet_id")
+    private Cabinet cabinet;
 
     @ManyToOne
     @JoinColumn(name = "medecin_id")

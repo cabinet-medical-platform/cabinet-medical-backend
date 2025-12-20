@@ -1,8 +1,7 @@
 package com.cabinet.backend.service.impl;
 
-import com.cabinet.backend.dto.DashboardSecretaireResponse;
-import com.cabinet.backend.dto.RendezVousTodayDTO;
-import com.cabinet.backend.enums.StatutRdv;
+import com.cabinet.backend.dto.DashboardSecretaireDTO;
+import com.cabinet.backend.dto.RendezVousDashboardDTO;
 import com.cabinet.backend.repository.RendezVousRepository;
 import com.cabinet.backend.service.DashboardSecretaireService;
 import lombok.RequiredArgsConstructor;
@@ -18,31 +17,34 @@ public class DashboardSecretaireServiceImpl implements DashboardSecretaireServic
     private final RendezVousRepository rendezVousRepository;
 
     @Override
-    public DashboardSecretaireResponse getDashboardSecretaire() {
+    public DashboardSecretaireDTO loadDashboard() {
 
-        // ✅ RDV du jour
-        List<RendezVousTodayDTO> rdvToday =
-                rendezVousRepository.findRendezVousDuJour()
-                        .stream()
-                        .map(r -> new RendezVousTodayDTO(
-                                r.getHeureRdv().toString(),
-                                r.getPatient().getNom() + " " + r.getPatient().getPrenom(),
-                                r.getPatient().getCin(),
-                                r.getMotif().name(),
-                                r.getStatut().name()
-                        ))
-                        .toList();
+        LocalDate today = LocalDate.now();
 
-        // ✅ Stats
-        long rdvAujourdHui = rendezVousRepository.countByDateRV(LocalDate.now());
-        long patientsEnAttente = rendezVousRepository.countByStatut(StatutRdv.PLANIFIE);
+        // ✅ RDV DU JOUR + FUTURS (PLANIFIE / CONFIRMEE)
+        List<RendezVousDashboardDTO> rendezVousDuJour =
+                rendezVousRepository.findRdvDuJourEtFuturs(today);
 
-        return new DashboardSecretaireResponse(
-                rdvAujourdHui,
-                (long) patientsEnAttente,
-                0L,
-                0L,
-                rdvToday
+        // ✅ SALLE D’ATTENTE
+        List<RendezVousDashboardDTO> salleAttente =
+                rendezVousRepository.findSalleAttente();
+
+        // ✅ PATIENT EN CONSULTATION
+        List<RendezVousDashboardDTO> patientEnConsultation =
+                rendezVousRepository.findPatientEnConsultation();
+
+        // ✅ COMPTEURS
+        long totalRdvAujourdhui = rendezVousDuJour.size();
+        long patientsEnAttente = salleAttente.size();
+        long patientsEnConsultationCount = patientEnConsultation.size();
+
+        return new DashboardSecretaireDTO(
+                totalRdvAujourdhui,
+                patientsEnAttente,
+                patientsEnConsultationCount,
+                rendezVousDuJour,
+                salleAttente,
+                patientEnConsultation
         );
     }
 }

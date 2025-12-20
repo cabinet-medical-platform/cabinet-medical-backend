@@ -8,8 +8,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
-
-import java.util.Date;
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,8 +36,7 @@ public class Patient {
     @Column(unique = true, nullable = false)
     private String cin;
 
-    @Temporal(TemporalType.DATE)
-    private Date dateNaissance;
+    private LocalDate dateNaissance;
 
     private String sexe;
 
@@ -44,8 +44,8 @@ public class Patient {
 
     private String tel;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "cabinet_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cabinet_id", nullable = false)
     @NotNull
     private Cabinet cabinet;
 
@@ -54,6 +54,9 @@ public class Patient {
 
     @OneToMany(mappedBy = "patient")
     private List<RendezVous> rendezVous;
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false, nullable = false)
+    private LocalDateTime createdAt;
 
-    
+
 }

@@ -1,66 +1,31 @@
 package com.cabinet.backend.dto;
 
 import com.cabinet.backend.enums.MotifRendezVous;
+import com.cabinet.backend.enums.StatutRdv;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
 
+/**
+ * DTO pour le dashboard secrétaire
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class RendezVousDashboardDTO {
 
-    private UUID id;
+    private UUID idRendezVous;
     private LocalDate dateRV;
     private LocalTime heureRdv;
-    private MotifRendezVous motif;
-    private String nomPatient;
-    private String prenomPatient;
+
+    private String nom;
+    private String prenom;
     private String cin;
 
-    // ✅ CONSTRUCTEUR OBLIGATOIRE POUR JPQL
-    public RendezVousDashboardDTO(
-            UUID id,
-            LocalDate dateRV,
-            LocalTime heureRdv,
-            MotifRendezVous motif,
-            String nomPatient,
-            String prenomPatient,
-            String cin
-    ) {
-        this.id = id;
-        this.dateRV = dateRV;
-        this.heureRdv = heureRdv;
-        this.motif = motif;
-        this.nomPatient = nomPatient;
-        this.prenomPatient = prenomPatient;
-        this.cin = cin;
-    }
-
-    // Getters (obligatoires pour Jackson)
-    public UUID getId() {
-        return id;
-    }
-
-    public LocalDate getDateRV() {
-        return dateRV;
-    }
-
-    public LocalTime getHeureRdv() {
-        return heureRdv;
-    }
-
-    public MotifRendezVous getMotif() {
-        return motif;
-    }
-
-    public String getNomPatient() {
-        return nomPatient;
-    }
-
-    public String getPrenomPatient() {
-        return prenomPatient;
-    }
-
-    public String getCin() {
-        return cin;
-    }
+    private MotifRendezVous motif;
+    private StatutRdv statut;
 }

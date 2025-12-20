@@ -1,6 +1,7 @@
 package com.cabinet.backend.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -9,13 +10,27 @@ import java.time.LocalTime;
 @Data
 public class CreateRendezVousRequest {
 
+    /* ================= PATIENT ================= */
+
+    @NotBlank
     private String cin;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate date;
+    @NotBlank
+    private String nom;
 
-    @JsonFormat(pattern = "HH:mm")
-    private LocalTime heure;
+    @NotBlank
+    private String prenom;
 
-    private String motif;
+    private String tel;
+
+    /* ================= RENDEZ-VOUS ================= */
+
+    @NotNull
+    private LocalDate dateRV;     // date du rendez-vous
+
+    @NotNull
+    private LocalTime heureRdv;   // heure du rendez-vous
+
+    @NotBlank
+    private String motif;         // CONSULTATION / CONTROLE
 }

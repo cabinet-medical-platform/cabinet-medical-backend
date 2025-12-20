@@ -1,19 +1,27 @@
 package com.cabinet.backend.dto;
 
-
-
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
-
 import java.util.Date;
-import java.util.UUID;
 
 @Data
-public class PatientDto {
-    private UUID id;
+public class CreatePatientRequest {
+
+    @NotBlank
     private String nom;
+
+    @NotBlank
     private String prenom;
+
+    @NotBlank
     private String cin;
+
     private Date dateNaissance;
+
+    private String sexe;
+
+    private String typeMutuelle;
+
     private String tel;
 }

@@ -1,6 +1,8 @@
 package com.cabinet.backend.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.cabinet.backend.enums.MotifRendezVous;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -9,11 +11,22 @@ import java.time.LocalTime;
 @Data
 public class UpdateRendezVousRequest {
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate date;
+    // ===== PATIENT =====
+    @NotBlank(message = "Le nom est obligatoire")
+    private String nom;
 
-    @JsonFormat(pattern = "HH:mm")
-    private LocalTime heure;
+    @NotBlank(message = "Le prénom est obligatoire")
+    private String prenom;
 
-    private String motif;
+    private String tel;
+
+    // ===== RENDEZ-VOUS =====
+    @NotNull(message = "La date du rendez-vous est obligatoire")
+    private LocalDate dateRV;
+
+    @NotNull(message = "L'heure du rendez-vous est obligatoire")
+    private LocalTime heureRdv;
+
+    @NotNull(message = "Le motif est obligatoire")
+    private MotifRendezVous motif;
 }

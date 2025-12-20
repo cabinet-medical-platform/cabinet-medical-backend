@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 public class RendezVousTodayDTO {
 
     private String heure;              // 09:00
-    private String nomCompletPatient;  // Marie Dubois
-    private String cin;                // AB123456
-    private String motif;              // Consultation | Contrôle | Urgence
-    private String statut;             // Confirmé | En attente | Urgent
+    private String nomCompletPatient;  // Hakim Majda
+    private String cin;                // w1456
+    private String motif;              // CONSULTATION
+    private String statut;             // CONFIRMEE | EN_ATTENTE | EN_CONSULTATION
 }
