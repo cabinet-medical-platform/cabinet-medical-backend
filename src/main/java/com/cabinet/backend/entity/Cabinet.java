@@ -42,10 +42,19 @@ public class Cabinet {
     @UpdateTimestamp
     private LocalDate dateModification;
 
+    // 🔥 NOUVELLE DATE
+    @Column(nullable = false)
+    private LocalDate dateDebutAbonnement;
+
     @Column(nullable = false)
     private Boolean actif;
 
-    @OneToOne(mappedBy = "cabinet", optional = false)
+    /* =========================================================
+       🔴 CORRECTION UNIQUE ET OBLIGATOIRE
+       AVANT : @OneToOne(mappedBy = "cabinet", optional = false)
+       APRÈS : relation OPTIONNELLE (SAFE)
+       ========================================================= */
+    @OneToOne(mappedBy = "cabinet")
     private Medecin medecin;
 
     @OneToMany(mappedBy = "cabinet")
