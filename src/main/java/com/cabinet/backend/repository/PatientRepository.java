@@ -38,20 +38,32 @@ public interface PatientRepository extends JpaRepository<Patient, UUID> {
        =============================== */
 
     @Query("""
-        SELECT p
-        FROM Patient p
-        WHERE p.cabinet.id = :cabinetId
-          AND (
-              LOWER(p.nom) LIKE LOWER(CONCAT('%', :q, '%'))
-           OR LOWER(p.prenom) LIKE LOWER(CONCAT('%', :q, '%'))
-           OR p.cin LIKE CONCAT('%', :q, '%')
-          )
-    """)
-    Page<Patient> search(
+    SELECT p
+    FROM Patient p
+    WHERE p.cabinet.id = :cabinetId
+      AND (
+           LOWER(p.nom) LIKE LOWER(CONCAT('%', :q, '%'))
+        OR LOWER(p.prenom) LIKE LOWER(CONCAT('%', :q, '%'))
+        OR LOWER(p.cin) LIKE LOWER(CONCAT('%', :q, '%'))
+      )
+    ORDER BY
+      CASE
+        WHEN LOWER(p.nom) LIKE LOWER(CONCAT(:q, '%')) THEN 1
+        WHEN LOWER(p.prenom) LIKE LOWER(CONCAT(:q, '%')) THEN 1
+        WHEN LOWER(p.cin) LIKE LOWER(CONCAT(:q, '%')) THEN 1
+        WHEN LOWER(p.nom) LIKE LOWER(CONCAT('%', :q, '%')) THEN 2
+        WHEN LOWER(p.prenom) LIKE LOWER(CONCAT('%', :q, '%')) THEN 2
+        WHEN LOWER(p.cin) LIKE LOWER(CONCAT('%', :q, '%')) THEN 2
+        ELSE 3
+      END,
+      p.nom ASC
+""")
+    Page<Patient> searchOrdered(
             @Param("cabinetId") UUID cabinetId,
             @Param("q") String q,
             Pageable pageable
     );
+
 
     /* ===============================
        DASHBOARD / STATS

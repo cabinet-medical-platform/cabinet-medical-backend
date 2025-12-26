@@ -63,6 +63,7 @@ public class RendezVous {
     @JoinColumn(name = "consultation_id", unique = true)
     private Consultation consultation;
 
+
     public void changerStatut(StatutRdv nouveau) {
         this.statut = nouveau;
     }

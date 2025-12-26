@@ -37,58 +37,55 @@ public class RendezVousServiceImpl implements RendezVousService {
                         new RuntimeException("Aucun cabinet trouvé en base"));
     }
 
+    private RendezVous getRdv(UUID id) {
+        return rendezVousRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Rendez-vous introuvable"));
+    }
+
     /* ================= CREATE ================= */
 
     @Override
     public RendezVous createPatientAndRdv(CreateRendezVousRequest request) {
 
-        /* ================= 1️⃣ CABINET ================= */
-
         Cabinet cabinet = getCurrentCabinet();
 
-        /* ================= 2️⃣ PATIENT ================= */
-
+        // PATIENT (existant ou nouveau)
         Patient patient = patientRepository.findByCin(request.getCin())
-                .orElseGet(() -> {
-                    Patient newPatient = Patient.builder()
-                            .cin(request.getCin())
-                            .nom(request.getNom())
-                            .prenom(request.getPrenom())
-                            .tel(request.getTel())
-                            .cabinet(cabinet) // ✅ MANAGED
-                            .build();
-                    return patientRepository.save(newPatient);
-                });
+                .orElseGet(() -> patientRepository.save(
+                        Patient.builder()
+                                .cin(request.getCin())
+                                .nom(request.getNom())
+                                .prenom(request.getPrenom())
+                                .tel(request.getTel())
+                                .cabinet(cabinet)
+                                .build()
+                ));
 
-        /* ================= 3️⃣ VALIDATION HORAIRE ================= */
+        // VALIDATION HEURE
+        LocalTime heure = request.getHeureRdv();
 
-        LocalTime heureDebut = request.getHeureRdv();
-        LocalTime heureFin = heureDebut.plusMinutes(30);
-
-        if (heureDebut.isBefore(LocalTime.of(9, 0)) ||
-                heureFin.isAfter(LocalTime.of(17, 0))) {
-            throw new RuntimeException("Les rendez-vous doivent être entre 09:00 et 17:00");
+        if (heure.isBefore(LocalTime.of(9, 0)) ||
+                heure.isAfter(LocalTime.of(17, 0))) {
+            throw new RuntimeException(
+                    "Les rendez-vous doivent être entre 09:00 et 17:00"
+            );
         }
 
-        /* ================= 4️⃣ CONFLITS ================= */
-
-        long conflits = rendezVousRepository.countConflits(
+        // 🚫 UNE SEULE PERSONNE PAR HEURE (CREATE)
+        if (rendezVousRepository.countRdvAtSameTime(
                 request.getDateRV(),
-                heureDebut,
-                heureFin
-        );
-
-        if (conflits > 0) {
-            throw new RuntimeException("Ce créneau est déjà occupé");
+                heure
+        ) > 0) {
+            throw new RuntimeException("Cette heure est déjà réservée");
         }
 
-        /* ================= 5️⃣ CRÉATION RDV ================= */
-
+        // CRÉATION RDV
         RendezVous rdv = RendezVous.builder()
                 .patient(patient)
                 .cabinet(cabinet)
                 .dateRV(request.getDateRV())
-                .heureRdv(heureDebut)
+                .heureRdv(heure)
                 .motif(MotifRendezVous.valueOf(request.getMotif()))
                 .statut(StatutRdv.PLANIFIE)
                 .build();
@@ -100,12 +97,11 @@ public class RendezVousServiceImpl implements RendezVousService {
 
     @Override
     public void patientArrive(UUID rdvId) {
-
         RendezVous rdv = getRdv(rdvId);
 
         if (rdv.getStatut() != StatutRdv.PLANIFIE &&
                 rdv.getStatut() != StatutRdv.CONFIRMEE) {
-            throw new IllegalStateException(
+            throw new RuntimeException(
                     "Le patient ne peut pas arriver avec le statut : " + rdv.getStatut()
             );
         }
@@ -116,7 +112,6 @@ public class RendezVousServiceImpl implements RendezVousService {
 
     @Override
     public void startConsultation(UUID rdvId) {
-
         RendezVous rdv = getRdv(rdvId);
 
         if (rdv.getStatut() != StatutRdv.EN_ATTENTE) {
@@ -129,11 +124,10 @@ public class RendezVousServiceImpl implements RendezVousService {
 
     @Override
     public void endConsultation(UUID rdvId) {
-
         RendezVous rdv = getRdv(rdvId);
 
         if (rdv.getStatut() != StatutRdv.EN_CONSULTATION) {
-            throw new IllegalStateException("Le patient n'est pas en consultation");
+            throw new RuntimeException("Le patient n'est pas en consultation");
         }
 
         rdv.setStatut(StatutRdv.REALISEE);
@@ -148,35 +142,33 @@ public class RendezVousServiceImpl implements RendezVousService {
         RendezVous rdv = getRdv(rdvId);
         Patient patient = rdv.getPatient();
 
-        // Update patient
+        // UPDATE PATIENT
         patient.setNom(request.getNom());
         patient.setPrenom(request.getPrenom());
         patient.setTel(request.getTel());
         patientRepository.save(patient);
 
-        // Validation horaire
-        LocalTime heureDebut = request.getHeureRdv();
-        LocalTime heureFin = heureDebut.plusMinutes(30);
+        // VALIDATION HEURE
+        LocalTime heure = request.getHeureRdv();
 
-        if (heureDebut.isBefore(LocalTime.of(9, 0)) ||
-                heureFin.isAfter(LocalTime.of(17, 0))) {
-            throw new RuntimeException("Les rendez-vous doivent être entre 09:00 et 17:00");
+        if (heure.isBefore(LocalTime.of(9, 0)) ||
+                heure.isAfter(LocalTime.of(17, 0))) {
+            throw new RuntimeException(
+                    "Les rendez-vous doivent être entre 09:00 et 17:00"
+            );
         }
 
-        // Conflits (exclure soi-même)
-        long conflits = rendezVousRepository.countConflitsExcludingSelf(
+        // 🚫 UNE SEULE PERSONNE PAR HEURE (UPDATE)
+        if (rendezVousRepository.countRdvAtSameTimeExcludingSelf(
                 rdvId,
                 request.getDateRV(),
-                heureDebut,
-                heureFin
-        );
-
-        if (conflits > 0) {
-            throw new RuntimeException("Ce créneau est déjà occupé");
+                heure
+        ) > 0) {
+            throw new RuntimeException("Cette heure est déjà réservée");
         }
 
         rdv.setDateRV(request.getDateRV());
-        rdv.setHeureRdv(heureDebut);
+        rdv.setHeureRdv(heure);
         rdv.setMotif(request.getMotif());
 
         return rendezVousRepository.save(rdv);
@@ -187,12 +179,5 @@ public class RendezVousServiceImpl implements RendezVousService {
     @Override
     public void delete(UUID rdvId) {
         rendezVousRepository.deleteById(rdvId);
-    }
-
-    /* ================= UTIL ================= */
-
-    private RendezVous getRdv(UUID id) {
-        return rendezVousRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Rendez-vous introuvable"));
     }
 }

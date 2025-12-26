@@ -1,11 +1,9 @@
 package com.cabinet.backend.entity;
 
 import com.cabinet.backend.enums.ModePaiement;
+import com.cabinet.backend.enums.StatutFacture;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -23,19 +21,23 @@ public class Facture {
     @GeneratedValue
     private UUID idFacture;
 
+    @OneToOne
+    @JoinColumn(name = "consultation_id", unique = true)
+    private Consultation consultation;
+
+    @OneToOne
+    @JoinColumn(name = "rendez_vous_id", unique = true)
+    private RendezVous rendezVous;
+
+    @Column(nullable = false)
     private BigDecimal montant;
 
     @Enumerated(EnumType.STRING)
     private ModePaiement modePaiement;
 
+    @Enumerated(EnumType.STRING)
+    private StatutFacture statut;
+
     @Temporal(TemporalType.DATE)
     private Date dateFacture;
-
-    
-
-    @OneToOne
-    @JoinColumn(name = "consultation_id", unique = true)
-    private Consultation consultation;
-
-    
 }

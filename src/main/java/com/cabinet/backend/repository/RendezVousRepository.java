@@ -63,7 +63,7 @@ public interface RendezVousRepository extends JpaRepository<RendezVous, UUID> {
     List<RendezVousDashboardDTO> findSalleAttente();
 
     /* ==================================================
-       3️⃣ PATIENT EN CONSULTATION (EN_CONSULTATION)
+       3️⃣ PATIENT EN CONSULTATION
        ================================================== */
     @Query("""
         SELECT new com.cabinet.backend.dto.RendezVousDashboardDTO(
@@ -84,56 +84,81 @@ public interface RendezVousRepository extends JpaRepository<RendezVous, UUID> {
     List<RendezVousDashboardDTO> findPatientEnConsultation();
 
     /* ==================================================
-       4️⃣ COMPTEURS SIMPLES
+       4️⃣ COMPTEURS
        ================================================== */
     long countByStatut(StatutRdv statut);
 
     /* ==================================================
-       5️⃣ CONFLIT HORAIRE (CRÉATION)
+       5️⃣ CONFLIT HORAIRE
        ================================================== */
     @Query("""
         SELECT COUNT(r)
         FROM RendezVous r
         WHERE r.dateRV = :date
-          AND :heureDebut < r.heureRdv
-          AND :heureFin > r.heureRdv
+          AND r.heureRdv = :heure
     """)
-    long countConflits(
+    long countRdvAtSameTime(
             @Param("date") LocalDate date,
-            @Param("heureDebut") LocalTime heureDebut,
-            @Param("heureFin") LocalTime heureFin
+            @Param("heure") LocalTime heure
     );
 
-    /* ==================================================
-       6️⃣ CONFLIT HORAIRE (UPDATE – EXCLURE RDV COURANT)
-       ================================================== */
     @Query("""
         SELECT COUNT(r)
         FROM RendezVous r
         WHERE r.dateRV = :date
+          AND r.heureRdv = :heure
           AND r.idRendezVous <> :rdvId
-          AND :heureDebut < r.heureRdv
-          AND :heureFin > r.heureRdv
     """)
-    long countConflitsExcludingSelf(
+    long countRdvAtSameTimeExcludingSelf(
             @Param("rdvId") UUID rdvId,
             @Param("date") LocalDate date,
-            @Param("heureDebut") LocalTime heureDebut,
-            @Param("heureFin") LocalTime heureFin
+            @Param("heure") LocalTime heure
     );
 
     /* ==================================================
-       7️⃣ CONSULTATIONS REALISÉES (STATS PATIENTS)
+       6️⃣ STATUT PRINCIPAL DU PATIENT
+       ================================================== */
+    @Query("""
+        SELECT r.statut
+        FROM RendezVous r
+        WHERE r.patient.id = :patientId
+        ORDER BY
+            CASE r.statut
+                WHEN com.cabinet.backend.enums.StatutRdv.EN_CONSULTATION THEN 5
+                WHEN com.cabinet.backend.enums.StatutRdv.EN_ATTENTE THEN 4
+                WHEN com.cabinet.backend.enums.StatutRdv.CONFIRMEE THEN 3
+                WHEN com.cabinet.backend.enums.StatutRdv.PLANIFIE THEN 2
+                WHEN com.cabinet.backend.enums.StatutRdv.REALISEE THEN 1
+                ELSE 0
+            END DESC
+    """)
+    List<StatutRdv> findStatutsByPatient(
+            @Param("patientId") UUID patientId
+    );
+
+    /* ==================================================
+       7️⃣ RDV RÉALISÉS (FACTURATION)
+       ================================================== */
+    @Query("""
+        SELECT r
+        FROM RendezVous r
+        WHERE r.statut = com.cabinet.backend.enums.StatutRdv.REALISEE
+        ORDER BY r.dateRV DESC, r.heureRdv DESC
+    """)
+    List<RendezVous> findRendezVousRealises();
+
+    /* ==================================================
+       8️⃣ STATS PATIENT
        ================================================== */
     @Query("""
         SELECT COUNT(r)
         FROM RendezVous r
-        WHERE r.cabinet.id = :cabinetId
+        WHERE r.patient.id = :patientId
           AND r.statut = com.cabinet.backend.enums.StatutRdv.REALISEE
           AND r.dateRV BETWEEN :start AND :end
     """)
     long countConsultationsBetween(
-            @Param("cabinetId") UUID cabinetId,
+            @Param("patientId") UUID patientId,
             @Param("start") LocalDate start,
             @Param("end") LocalDate end
     );

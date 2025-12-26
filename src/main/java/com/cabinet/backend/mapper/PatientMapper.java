@@ -1,5 +1,6 @@
 package com.cabinet.backend.mapper;
 
+import com.cabinet.backend.dto.CreatePatientRequest;
 import com.cabinet.backend.dto.PatientResponseDTO;
 import com.cabinet.backend.entity.Cabinet;
 import com.cabinet.backend.entity.Patient;
@@ -16,11 +17,12 @@ import java.util.List;
 public class PatientMapper {
 
     /* ===============================
-       ENTITY → DTO
+       ENTITY → DTO (LECTURE)
        =============================== */
     public PatientResponseDTO toDto(Patient entity) {
 
         PatientResponseDTO dto = new PatientResponseDTO();
+
         if (entity == null) {
             return dto;
         }
@@ -35,17 +37,10 @@ public class PatientMapper {
         dto.setSexe(entity.getSexe());
         dto.setTypeMutuelle(entity.getTypeMutuelle());
         dto.setTel(entity.getTel());
-        dto.setDateNaissance(entity.getDateNaissance()); // LocalDate
+        dto.setDateNaissance(entity.getDateNaissance());
 
         // ===============================
-        // CABINET
-        // ===============================
-        if (entity.getCabinet() != null) {
-            dto.setCabinetId(entity.getCabinet().getId());
-        }
-
-        // ===============================
-        // ÂGE (LocalDate → LocalDate)
+        // ÂGE (calcul automatique)
         // ===============================
         if (entity.getDateNaissance() != null) {
             dto.setAge(
@@ -65,18 +60,16 @@ public class PatientMapper {
 
         if (rdvs != null && !rdvs.isEmpty()) {
 
-            // ✅ Nombre de consultations = RDV REALISEE
             long nbConsultations = rdvs.stream()
                     .filter(r -> r.getStatut() == StatutRdv.REALISEE)
                     .count();
 
             dto.setNbConsultations(nbConsultations);
 
-            // ✅ Dernière visite = max(dateRV) des RDV REALISEE
             dto.setDerniereVisite(
                     rdvs.stream()
                             .filter(r -> r.getStatut() == StatutRdv.REALISEE)
-                            .map(RendezVous::getDateRV) // LocalDate
+                            .map(RendezVous::getDateRV)
                             .max(Comparator.naturalOrder())
                             .orElse(null)
             );
@@ -90,15 +83,15 @@ public class PatientMapper {
     }
 
     /* ===============================
-       DTO → ENTITY (CREATE)
+       CREATE DTO → ENTITY
        =============================== */
-    public Patient toEntity(PatientResponseDTO dto, Cabinet cabinet) {
+    public Patient toEntity(CreatePatientRequest dto, Cabinet cabinet) {
 
         return Patient.builder()
                 .nom(dto.getNom())
                 .prenom(dto.getPrenom())
                 .cin(dto.getCin())
-                .dateNaissance(dto.getDateNaissance()) // LocalDate
+                .dateNaissance(dto.getDateNaissance())
                 .sexe(dto.getSexe())
                 .typeMutuelle(dto.getTypeMutuelle())
                 .tel(dto.getTel())
@@ -109,12 +102,12 @@ public class PatientMapper {
     /* ===============================
        UPDATE ENTITY
        =============================== */
-    public void updateEntity(PatientResponseDTO dto, Patient entity) {
+    public void updateEntity(CreatePatientRequest dto, Patient entity) {
 
         entity.setNom(dto.getNom());
         entity.setPrenom(dto.getPrenom());
         entity.setCin(dto.getCin());
-        entity.setDateNaissance(dto.getDateNaissance()); // LocalDate
+        entity.setDateNaissance(dto.getDateNaissance());
         entity.setSexe(dto.getSexe());
         entity.setTypeMutuelle(dto.getTypeMutuelle());
         entity.setTel(dto.getTel());

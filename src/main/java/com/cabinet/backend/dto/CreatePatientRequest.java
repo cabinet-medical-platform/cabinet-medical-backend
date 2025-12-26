@@ -2,7 +2,7 @@ package com.cabinet.backend.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-
+import java.time.LocalDate;
 import java.util.Date;
 
 @Data
@@ -17,11 +17,12 @@ public class CreatePatientRequest {
     @NotBlank
     private String cin;
 
-    private Date dateNaissance;
+    private LocalDate dateNaissance;
 
     private String sexe;
 
     private String typeMutuelle;
 
     private String tel;
+
 }
