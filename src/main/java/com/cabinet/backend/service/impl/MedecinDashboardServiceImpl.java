@@ -29,6 +29,9 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
     private final OrdonnanceRepository ordonnanceRepository;
     private final NotificationRepository notificationRepository;
     private final DossierMedicalRepository dossierMedicalRepository;
+    private final RendezVousMapper rendezVousMapper;
+    private final NotificationMapper notificationMapper;
+    private final PatientDashboardMapper patientDashboardMapper;
 
     public MedecinDashboardServiceImpl(MedecinRepository medecinRepository,
                                        RendezVousRepository rendezVousRepository,
@@ -59,9 +62,9 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
         LocalDate today = LocalDate.now();
         long consultationsToday = consultationRepository.countByMedecinIdAndDateConsultation(medecin.getId(), today);
         List<RendezVous> rvsToday = rendezVousRepository.findByMedecinIdAndDateRVOrderByHeureRdvAsc(medecin.getId(), LocalDate.now());
-        long terminees = rvsToday.stream().filter(rv -> rv.getStatut() == StatutRdv.TERMINE).count();
-        long enAttente = rvsToday.stream().filter(rv -> rv.getStatut() == StatutRdv.CONFIRMEE).count();
-        long urgents = rvsToday.stream().filter(rv -> rv.getStatut() == StatutRdv.CONFIRMEE && isUrgent(rv.getHeureRdv())).count();
+        long terminees = rvsToday.stream().filter(rv -> rv.getStatut() == StatutRdv.REALISEE).count();
+        long enAttente = rvsToday.stream().filter(rv -> rv.getStatut() == StatutRdv.PLANIFIE).count();
+        long urgents = rvsToday.stream().filter(rv -> rv.getStatut() == StatutRdv.PLANIFIE && isUrgent(rv.getHeureRdv())).count();
         LocalDate startMonth = LocalDate.now().withDayOfMonth(1);
         LocalDate endMonth = startMonth.withDayOfMonth(startMonth.lengthOfMonth());
         long ordCount = ordonnanceRepository.countByConsultationMedecinIdAndDateBetween(medecin.getId(), startMonth, endMonth);
@@ -104,15 +107,6 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
         Medecin medecin = currentMedecin();
         if (medecin == null) return List.of();
         return notificationRepository.findByMedecinIdOrderByDateNotificationDesc(medecin.getId())
-                .stream()
-                .map(notificationMapper::toDto)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<NotificationDTO> getNotificationsByMedecin(java.util.UUID medecinId) {
-        if (medecinId == null) return List.of();
-        return notificationRepository.findByMedecinIdOrderByDateNotificationDesc(medecinId)
                 .stream()
                 .map(notificationMapper::toDto)
                 .collect(Collectors.toList());
@@ -221,10 +215,10 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
         }
 
         long rdvTot = rendezVousRepository.countByMedecinIdAndDateRVBetween(medecin.getId(), start, end);
-        long rdvReal = rendezVousRepository.countByMedecinIdAndStatutAndDateRVBetween(medecin.getId(), StatutRdv.TERMINE, start, end);
+        long rdvReal = rendezVousRepository.countByMedecinIdAndStatutAndDateRVBetween(medecin.getId(), StatutRdv.REALISEE, start, end);
         int satisfaction = rdvTot == 0 ? 0 : (int)Math.round(100.0 * rdvReal / rdvTot);
         long rdvTotPrev = rendezVousRepository.countByMedecinIdAndDateRVBetween(medecin.getId(), prevStart, prevEnd);
-        long rdvRealPrev = rendezVousRepository.countByMedecinIdAndStatutAndDateRVBetween(medecin.getId(), StatutRdv.TERMINE, prevStart, prevEnd);
+        long rdvRealPrev = rendezVousRepository.countByMedecinIdAndStatutAndDateRVBetween(medecin.getId(), StatutRdv.REALISEE, prevStart, prevEnd);
         int satisfactionPrev = rdvTotPrev == 0 ? 0 : (int)Math.round(100.0 * rdvRealPrev / rdvTotPrev);
 
         ActiviteMoisDTO dto = new ActiviteMoisDTO();
@@ -240,29 +234,9 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
     }
 
     @Override
-    public MedecinProfileDTO getProfile(java.util.UUID medecinId) {
-        List<Medecin> all = medecinRepository.findAll();
-        if (medecinId != null) {
-            Optional<Medecin> byId = all.stream().filter(m -> medecinId.equals(m.getId())).findFirst();
-            if (byId.isEmpty()) return null;
-            Medecin m = byId.get();
-            return MedecinProfileDTO.builder()
-                    .titre(null)
-                    .nom(m.getNom())
-                    .prenom(m.getPrenom())
-                    .build();
-        }
-        if (all.size() == 1) {
-            Medecin m = all.get(0);
-            return MedecinProfileDTO.builder()
-                    .titre(null)
-                    .nom(m.getNom())
-                    .prenom(m.getPrenom())
-                    .build();
-        }
-        Optional<Medecin> actif = all.stream().filter(m -> Boolean.TRUE.equals(m.getActif())).findFirst();
-        if (actif.isEmpty()) return null;
-        Medecin m = actif.get();
+    public MedecinProfileDTO getProfile() {
+        Medecin m = currentMedecin();
+        if (m == null) return null;
         return MedecinProfileDTO.builder()
                 .titre(null)
                 .nom(m.getNom())
@@ -285,7 +259,10 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
     }
 
     private Medecin currentMedecin() {
-        return medecinRepository.findAll().stream().findFirst().orElse(null);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return null;
+        String email = auth.getName();
+        return medecinRepository.findByEmail(email).orElse(null);
     }
 
 
@@ -295,7 +272,5 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
         return t.isBefore(now.plusMinutes(30));
     }
 
-    private final RendezVousMapper rendezVousMapper;
-    private final NotificationMapper notificationMapper;
-    private final PatientDashboardMapper patientDashboardMapper;
+
 }

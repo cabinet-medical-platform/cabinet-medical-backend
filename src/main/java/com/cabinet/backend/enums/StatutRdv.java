@@ -1,7 +1,8 @@
 package com.cabinet.backend.enums;
 
 public enum StatutRdv {
-    CONFIRMEE,
-    ANNULEE,
-    TERMINE
+    EN_ATTENTE,
+    REALISEE,
+    EN_CONSULTATION,
+    PLANIFIE
 }

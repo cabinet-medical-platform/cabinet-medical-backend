@@ -23,6 +23,9 @@ public class Medicament {
 
     private String nom;
 
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
     @ManyToMany(mappedBy = "medicaments")
     private List<Ordonnance> ordonnances;
 }

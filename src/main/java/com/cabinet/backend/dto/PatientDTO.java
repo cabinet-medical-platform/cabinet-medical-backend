@@ -18,6 +18,7 @@ public class PatientDTO {
     private String cin;
     private java.time.LocalDate dateNaissance;
     private String tel;
+    private String sexe;
     private String dernierVisite;
     private String condition;
     private UUID dossierMedicalId;

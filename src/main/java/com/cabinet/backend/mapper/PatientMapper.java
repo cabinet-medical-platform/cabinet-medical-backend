@@ -7,35 +7,34 @@ import org.springframework.stereotype.Component;
 @Component
 public class PatientMapper {
 
-    public PatientDTO toDto(Patient entity) {
-        if (entity == null) return null;
+    public PatientDTO toDto(Patient patient) {
+        if (patient == null) {
+            return null;
+        }
         return PatientDTO.builder()
-                .id(entity.getId())
-                .nom(entity.getNom())
-                .cin(entity.getCin())
-                .dernierVisite(null)
-                .condition(null)
-                .dossierMedicalId(entity.getDossierMedical() != null ? entity.getDossierMedical().getIdDossier() : null)
+                .id(patient.getId())
+                .nom(patient.getNom())
+                .prenom(patient.getPrenom())
+                .cin(patient.getCin())
+                .dateNaissance(patient.getDateNaissance())
+                .tel(patient.getTel())
+                .sexe(patient.getSexe())
+                .dossierMedicalId(patient.getDossierMedical() != null ? patient.getDossierMedical().getIdDossier() : null)
                 .build();
     }
 
     public Patient toEntity(PatientDTO dto) {
-        if (dto == null) return null;
-        Patient p = new Patient();
-        p.setNom(dto.getNom());
-        p.setPrenom(dto.getPrenom());
-        p.setCin(dto.getCin());
-        p.setDateNaissance(dto.getDateNaissance());
-        p.setTel(dto.getTel());
-        return p;
-    }
-
-    public void updateEntity(PatientDTO dto, Patient entity) {
-        if (dto == null || entity == null) return;
-        entity.setNom(dto.getNom());
-        entity.setPrenom(dto.getPrenom());
-        entity.setCin(dto.getCin());
-        entity.setDateNaissance(dto.getDateNaissance());
-        entity.setTel(dto.getTel());
+        if (dto == null) {
+            return null;
+        }
+        return Patient.builder()
+                .id(dto.getId())
+                .nom(dto.getNom())
+                .prenom(dto.getPrenom())
+                .cin(dto.getCin())
+                .dateNaissance(dto.getDateNaissance())
+                .tel(dto.getTel())
+                .sexe(dto.getSexe())
+                .build();
     }
 }
