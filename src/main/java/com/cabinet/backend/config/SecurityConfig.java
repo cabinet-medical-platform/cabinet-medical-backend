@@ -35,7 +35,7 @@ public class SecurityConfig {
                                 "/api/auth/forget-password",
                                 "/api/auth/reset-password").permitAll()
                         .anyRequest().authenticated()
-                  )
+                )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

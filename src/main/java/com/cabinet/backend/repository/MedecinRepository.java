@@ -8,4 +8,7 @@ import java.util.UUID;
 
 public interface MedecinRepository extends JpaRepository<Medecin, UUID> {
     Optional<Medecin> findByEmail(String email);
+    boolean existsByNumeroLicence(String numeroLicence);
+
+    boolean existsByCabinet_Id(UUID cabinetId);
 }
