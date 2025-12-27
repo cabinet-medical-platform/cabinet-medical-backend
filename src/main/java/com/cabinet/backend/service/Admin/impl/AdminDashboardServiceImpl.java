@@ -3,6 +3,7 @@ package com.cabinet.backend.service.Admin.impl;
 import com.cabinet.backend.dto.Admin.*;
 import com.cabinet.backend.entity.Cabinet;
 import com.cabinet.backend.entity.Medecin;
+import com.cabinet.backend.enums.EtatAbonnement;
 import com.cabinet.backend.repository.CabinetRepository;
 import com.cabinet.backend.repository.MedecinRepository;
 import com.cabinet.backend.repository.MedicamentRepository;
@@ -33,11 +34,14 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         AdminDashboardDto dto = new AdminDashboardDto();
         LocalDate today = LocalDate.now();
 
-        // KPI
+        /* ================= KPI ================= */
+
         dto.setTotalCabinets(cabinetRepository.count());
         dto.setTotalMedecins(medecinRepository.count());
         dto.setTotalPatients(patientRepository.count());
         dto.setTotalMedicaments(medicamentRepository.count());
+
+        /* ================= ABONNEMENTS ================= */
 
         List<CabinetAbonnementDto> abonnements = new ArrayList<>();
 
@@ -56,15 +60,19 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
 
             long joursRestants = DUREE_ABONNEMENT_JOURS - joursEcoules;
 
-            String etat;
+            EtatAbonnement etat;
+
             if (joursRestants <= 0) {
-                etat = "EXPIRE";
+                etat = EtatAbonnement.EXPIRE;
                 expires++;
+            } else if (joursRestants <= 3) {
+                etat = EtatAbonnement.ALERTE_3J;
+                alertes++;
             } else if (joursRestants <= 7) {
-                etat = "ALERTE";
+                etat = EtatAbonnement.ALERTE_7J;
                 alertes++;
             } else {
-                etat = "ACTIF";
+                etat = EtatAbonnement.ACTIF;
                 actifs++;
             }
 
@@ -82,7 +90,8 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
                 new SubscriptionStatsDto(actifs, alertes, expires)
         );
 
-        // Cabinets sans médecin
+        /* ================= CABINETS SANS MÉDECIN ================= */
+
         dto.setCabinetsSansMedecin(
                 cabinetRepository.findByMedecinIsNullAndActifTrue()
                         .stream()
@@ -90,7 +99,8 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
                         .toList()
         );
 
-        // Médecins à notifier (ALERTE ≤ 7 jours)
+        /* ================= MÉDECINS À NOTIFIER ================= */
+
         List<MedecinNotificationDto> notifications = new ArrayList<>();
 
         for (Cabinet c : cabinetRepository.findAll()) {
@@ -104,6 +114,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
 
             long joursRestants = DUREE_ABONNEMENT_JOURS - joursEcoules;
 
+            // 🔔 Notifier uniquement si ALERTE (3j ou 7j)
             if (joursRestants > 0 && joursRestants <= 7) {
                 Medecin m = c.getMedecin();
                 notifications.add(
@@ -120,5 +131,4 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
 
         return dto;
     }
-
 }

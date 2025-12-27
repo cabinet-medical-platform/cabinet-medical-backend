@@ -1,10 +1,12 @@
 package com.cabinet.backend.service.Admin.impl;
 
 import com.cabinet.backend.dto.Admin.AdminCabinetDto;
+import com.cabinet.backend.dto.Admin.AdminMedecinMiniDto;
 import com.cabinet.backend.entity.Cabinet;
 import com.cabinet.backend.enums.EtatAbonnement;
 import com.cabinet.backend.repository.CabinetRepository;
 import com.cabinet.backend.service.Admin.AdminCabinetService;
+import com.cabinet.backend.service.Admin.AdminAbonnementService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ import java.util.UUID;
 public class AdminCabinetServiceImpl implements AdminCabinetService {
 
     private final CabinetRepository cabinetRepository;
+    private final AdminAbonnementService abonnementService;
 
     private static final int DUREE_ABONNEMENT_JOURS = 365;
 
@@ -28,6 +31,9 @@ public class AdminCabinetServiceImpl implements AdminCabinetService {
 
     @Override
     public List<AdminCabinetDto> getAll() {
+
+        abonnementService.verifierEtDesactiverCabinetsExpires();
+
         return cabinetRepository.findAll()
                 .stream()
                 .map(this::toDto)
@@ -49,14 +55,14 @@ public class AdminCabinetServiceImpl implements AdminCabinetService {
                 .siege(siege)
                 .logo(logo != null ? logo.getOriginalFilename() : null)
                 .actif(true)
-                .dateDebutAbonnement(LocalDate.now())
+                .dateDebutAbonnement(null) // 🔒 pas d’abonnement sans médecin
                 .build();
 
         cabinetRepository.save(cabinet);
         return toDto(cabinet);
     }
 
-    /* ================= UPDATE (OBLIGATOIRE) ================= */
+    /* ================= UPDATE ================= */
 
     @Override
     public AdminCabinetDto update(
@@ -88,8 +94,11 @@ public class AdminCabinetServiceImpl implements AdminCabinetService {
         cabinet.setDateDebutAbonnement(LocalDate.now());
         cabinet.setActif(true);
 
-        cabinet = cabinetRepository.saveAndFlush(cabinet); // 🔑 IMPORTANT
+        if (cabinet.getMedecin() != null) {
+            cabinet.getMedecin().setActif(true);
+        }
 
+        cabinetRepository.saveAndFlush(cabinet);
         return toDto(cabinet);
     }
 
@@ -100,7 +109,7 @@ public class AdminCabinetServiceImpl implements AdminCabinetService {
         cabinetRepository.deleteById(id);
     }
 
-    /* ================= LOGIQUE MÉTIER ================= */
+    /* ================= DTO MAPPING ================= */
 
     private AdminCabinetDto toDto(Cabinet c) {
 
@@ -115,9 +124,25 @@ public class AdminCabinetServiceImpl implements AdminCabinetService {
         dto.setDateCreation(c.getDateCreation());
         dto.setDateDebutAbonnement(c.getDateDebutAbonnement());
 
-        if (c.getDateDebutAbonnement() == null) {
+        /* ================= MÉDECIN ================= */
+
+        if (c.getMedecin() != null) {
+            AdminMedecinMiniDto m = new AdminMedecinMiniDto(
+                    c.getMedecin().getId(),
+                    c.getMedecin().getNom(),
+                    c.getMedecin().getPrenom()
+            );
+            dto.setMedecin(m);
+        } else {
+            dto.setMedecin(null);
+        }
+
+        /* ================= ABONNEMENT ================= */
+
+        // 🔵 SANS MÉDECIN → PAS D’ABONNEMENT
+        if (c.getMedecin() == null || c.getDateDebutAbonnement() == null) {
             dto.setJoursRestants(0);
-            dto.setEtatAbonnement(EtatAbonnement.EXPIRE);
+            dto.setEtatAbonnement(null);
             return dto;
         }
 

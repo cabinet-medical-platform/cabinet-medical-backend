@@ -2,9 +2,8 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/cabinet_medical
     username: postgres
-    password: 011975
+    password: your_password
     driver-class-name: org.postgresql.Driver
-
   jpa:
     hibernate:
       ddl-auto: update
@@ -13,9 +12,3 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
-
-  servlet:
-    multipart:
-      enabled: true
-      max-file-size: 5MB
-      max-request-size: 5MB

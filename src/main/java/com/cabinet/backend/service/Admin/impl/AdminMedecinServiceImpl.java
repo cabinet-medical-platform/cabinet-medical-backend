@@ -1,4 +1,4 @@
-package com.cabinet.backend.service.Admin;
+package com.cabinet.backend.service.Admin.impl;
 
 import com.cabinet.backend.dto.Admin.*;
 import com.cabinet.backend.entity.Cabinet;
@@ -6,11 +6,14 @@ import com.cabinet.backend.entity.Medecin;
 import com.cabinet.backend.enums.RoleUtilisateur;
 import com.cabinet.backend.repository.CabinetRepository;
 import com.cabinet.backend.repository.MedecinRepository;
+import com.cabinet.backend.service.Admin.AdminAbonnementService;
+import com.cabinet.backend.service.Admin.AdminMedecinService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,15 +24,23 @@ public class AdminMedecinServiceImpl implements AdminMedecinService {
 
     private final MedecinRepository medecinRepository;
     private final CabinetRepository cabinetRepository;
-    private final PasswordEncoder passwordEncoder; // 🔐 AJOUT
+    private final PasswordEncoder passwordEncoder;
+    private final AdminAbonnementService abonnementService;
+
+    /* ================= GET ALL ================= */
 
     @Override
     public List<AdminMedecinDto> getAllMedecins() {
+
+        abonnementService.verifierEtDesactiverCabinetsExpires();
+
         return medecinRepository.findAll()
                 .stream()
                 .map(this::mapToDto)
                 .toList();
     }
+
+    /* ================= CREATE ================= */
 
     @Override
     public void createMedecin(AdminCreateMedecinDto dto) {
@@ -45,7 +56,11 @@ public class AdminMedecinServiceImpl implements AdminMedecinService {
             throw new RuntimeException("Numéro de licence déjà utilisé");
         }
 
-        String hashedPassword = passwordEncoder.encode(dto.getPassword());
+        // 🔥 DÉMARRER L’ABONNEMENT LORS DE L’AFFECTATION
+        if (cabinet.getDateDebutAbonnement() == null) {
+            cabinet.setDateDebutAbonnement(LocalDate.now());
+            cabinet.setActif(true);
+        }
 
         Medecin medecin = Medecin.builder()
                 .nom(dto.getNom())
@@ -54,7 +69,7 @@ public class AdminMedecinServiceImpl implements AdminMedecinService {
                 .numTel(dto.getTelephone())
                 .specialite(dto.getSpecialite())
                 .numeroLicence(dto.getNumeroLicence())
-                .password(hashedPassword) // ✅ HASHÉ
+                .password(passwordEncoder.encode(dto.getPassword()))
                 .role(RoleUtilisateur.MEDECIN)
                 .actif(true)
                 .cabinet(cabinet)
@@ -62,6 +77,8 @@ public class AdminMedecinServiceImpl implements AdminMedecinService {
 
         medecinRepository.save(medecin);
     }
+
+    /* ================= UPDATE ================= */
 
     @Override
     public void updateMedecin(UUID id, AdminUpdateMedecinDto dto) {
@@ -77,10 +94,14 @@ public class AdminMedecinServiceImpl implements AdminMedecinService {
         medecinRepository.save(medecin);
     }
 
+    /* ================= DELETE ================= */
+
     @Override
     public void deleteMedecin(UUID id) {
         medecinRepository.deleteById(id);
     }
+
+    /* ================= CABINETS DISPONIBLES ================= */
 
     @Override
     public List<AdminCabinetSimpleDto> getCabinetsDisponibles() {
@@ -94,6 +115,9 @@ public class AdminMedecinServiceImpl implements AdminMedecinService {
                 })
                 .toList();
     }
+
+
+    /* ================= MAPPING ================= */
 
     private AdminMedecinDto mapToDto(Medecin m) {
         AdminMedecinDto dto = new AdminMedecinDto();

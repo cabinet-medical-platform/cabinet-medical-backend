@@ -21,4 +21,8 @@ public class AdminCabinetDto {
 
     private int joursRestants;
     private EtatAbonnement etatAbonnement;
+
+    // 🔥 AJOUT OBLIGATOIRE
+    private AdminMedecinMiniDto medecin;
 }
+

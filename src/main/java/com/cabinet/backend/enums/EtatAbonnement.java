@@ -4,5 +4,7 @@ public enum EtatAbonnement {
     ACTIF,
     ALERTE_7J,
     ALERTE_3J,
-    EXPIRE
+    EXPIRE,
+    EN_ATTENTE_MEDECIN
 }
+
