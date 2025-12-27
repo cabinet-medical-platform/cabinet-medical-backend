@@ -47,7 +47,7 @@ public class RendezVous {
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
-    @ManyToOne(optional = false)
+    @ManyToOne
     @JoinColumn(name = "cabinet_id")
     private Cabinet cabinet;
 
