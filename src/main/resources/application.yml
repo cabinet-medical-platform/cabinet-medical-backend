@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/cabinet_medical
     username: postgres
-    password: your_password
+    password: majda
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
