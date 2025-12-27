@@ -55,8 +55,7 @@ public class Consultation {
     @OneToMany(mappedBy = "consultation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Ordonnance> ordonnances;
 
-    @OneToOne(mappedBy = "consultation")
-    private Facture facture;
+
 
     @ManyToOne
     @JoinColumn(name = "dossier_medical_id")

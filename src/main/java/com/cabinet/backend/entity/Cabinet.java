@@ -43,7 +43,7 @@ public class Cabinet {
     private LocalDate dateModification;
 
     // 🔥 NOUVELLE DATE
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDate dateDebutAbonnement;
 
     @Column(nullable = false)
