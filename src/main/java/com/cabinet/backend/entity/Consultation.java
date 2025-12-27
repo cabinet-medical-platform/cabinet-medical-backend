@@ -9,7 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,7 +30,7 @@ public class Consultation {
     private TypeConsultation type;
 
     @Temporal(TemporalType.DATE)
-    private LocalDate dateConsultation;
+    private Date dateConsultation;
 
     @Column(columnDefinition = "TEXT")
     private String examenClinique;

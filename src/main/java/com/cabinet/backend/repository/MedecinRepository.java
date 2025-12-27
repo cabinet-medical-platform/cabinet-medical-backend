@@ -6,4 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 
 public interface MedecinRepository extends JpaRepository<Medecin, UUID> {
+
+    boolean existsByNumeroLicence(String numeroLicence);
+
+    boolean existsByCabinet_Id(UUID cabinetId);
 }

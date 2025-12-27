@@ -1,5 +1,6 @@
 package com.cabinet.backend.repository;
 
+import com.cabinet.backend.entity.Cabinet;
 import com.cabinet.backend.entity.Patient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import com.cabinet.backend.entity.Cabinet;
 import java.util.UUID;
 
 public interface PatientRepository extends JpaRepository<Patient, UUID> {
@@ -68,6 +70,12 @@ public interface PatientRepository extends JpaRepository<Patient, UUID> {
     /* ===============================
        DASHBOARD / STATS
        =============================== */
+
+
+
+
+    Integer countByCabinet(Cabinet cabinet);
+
 
     @Query("""
         SELECT COUNT(p)
