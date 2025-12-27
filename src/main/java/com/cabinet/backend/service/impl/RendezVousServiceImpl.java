@@ -7,11 +7,14 @@ import com.cabinet.backend.entity.Patient;
 import com.cabinet.backend.entity.RendezVous;
 import com.cabinet.backend.enums.MotifRendezVous;
 import com.cabinet.backend.enums.StatutRdv;
+import com.cabinet.backend.repository.SecretaireRepository;
 import com.cabinet.backend.repository.CabinetRepository;
 import com.cabinet.backend.repository.PatientRepository;
 import com.cabinet.backend.repository.RendezVousRepository;
 import com.cabinet.backend.service.RendezVousService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,10 +29,22 @@ public class RendezVousServiceImpl implements RendezVousService {
     private final PatientRepository patientRepository;
     private final RendezVousRepository rendezVousRepository;
     private final CabinetRepository cabinetRepository;
+    private final SecretaireRepository secretaireRepository;
 
     /* ================= UTIL ================= */
 
     private Cabinet getCurrentCabinet() {
+        // 1. Essayer de récupérer le cabinet du secrétaire connecté
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()) {
+            String email = auth.getName();
+            var secretaireOpt = secretaireRepository.findByEmail(email);
+            if (secretaireOpt.isPresent()) {
+                return secretaireOpt.get().getCabinet();
+            }
+        }
+
+        // 2. Fallback
         return cabinetRepository.findAll()
                 .stream()
                 .findFirst()
@@ -74,6 +89,7 @@ public class RendezVousServiceImpl implements RendezVousService {
 
         // 🚫 UNE SEULE PERSONNE PAR HEURE (CREATE)
         if (rendezVousRepository.countRdvAtSameTime(
+                cabinet.getId(),
                 request.getDateRV(),
                 heure
         ) > 0) {

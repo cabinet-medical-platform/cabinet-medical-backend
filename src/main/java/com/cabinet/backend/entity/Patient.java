@@ -44,8 +44,7 @@ public class Patient {
     private String tel;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cabinet_id", nullable = false)
-    @NotNull
+    @JoinColumn(name = "cabinet_id", nullable = true)
     private Cabinet cabinet;
 
     @OneToOne(mappedBy = "patient", cascade = CascadeType.ALL, orphanRemoval = true)

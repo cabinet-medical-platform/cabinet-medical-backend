@@ -30,7 +30,8 @@ public interface RendezVousRepository extends JpaRepository<RendezVous, UUID> {
         )
         FROM RendezVous r
         JOIN r.patient p
-        WHERE r.dateRV >= :date
+        WHERE r.cabinet.id = :cabinetId
+          AND r.dateRV >= :date
           AND r.statut IN (
               com.cabinet.backend.enums.StatutRdv.PLANIFIE,
               com.cabinet.backend.enums.StatutRdv.CONFIRMEE
@@ -38,6 +39,7 @@ public interface RendezVousRepository extends JpaRepository<RendezVous, UUID> {
         ORDER BY r.dateRV, r.heureRdv
     """)
     List<RendezVousDashboardDTO> findRdvDuJourEtFuturs(
+            @Param("cabinetId") UUID cabinetId,
             @Param("date") LocalDate date
     );
 
@@ -57,10 +59,11 @@ public interface RendezVousRepository extends JpaRepository<RendezVous, UUID> {
         )
         FROM RendezVous r
         JOIN r.patient p
-        WHERE r.statut = com.cabinet.backend.enums.StatutRdv.EN_ATTENTE
+        WHERE r.cabinet.id = :cabinetId
+          AND r.statut = com.cabinet.backend.enums.StatutRdv.EN_ATTENTE
         ORDER BY r.heureRdv
     """)
-    List<RendezVousDashboardDTO> findSalleAttente();
+    List<RendezVousDashboardDTO> findSalleAttente(@Param("cabinetId") UUID cabinetId);
 
     /* ==================================================
        3️⃣ PATIENT EN CONSULTATION
@@ -78,15 +81,16 @@ public interface RendezVousRepository extends JpaRepository<RendezVous, UUID> {
         )
         FROM RendezVous r
         JOIN r.patient p
-        WHERE r.statut = com.cabinet.backend.enums.StatutRdv.EN_CONSULTATION
+        WHERE r.cabinet.id = :cabinetId
+          AND r.statut = com.cabinet.backend.enums.StatutRdv.EN_CONSULTATION
         ORDER BY r.heureRdv
     """)
-    List<RendezVousDashboardDTO> findPatientEnConsultation();
+    List<RendezVousDashboardDTO> findPatientEnConsultation(@Param("cabinetId") UUID cabinetId);
 
     /* ==================================================
        4️⃣ COMPTEURS
        ================================================== */
-    long countByStatut(StatutRdv statut);
+    long countByCabinetIdAndStatut(UUID cabinetId, StatutRdv statut);
 
     /* ==================================================
        5️⃣ CONFLIT HORAIRE
@@ -94,10 +98,12 @@ public interface RendezVousRepository extends JpaRepository<RendezVous, UUID> {
     @Query("""
         SELECT COUNT(r)
         FROM RendezVous r
-        WHERE r.dateRV = :date
+        WHERE r.cabinet.id = :cabinetId
+          AND r.dateRV = :date
           AND r.heureRdv = :heure
     """)
     long countRdvAtSameTime(
+            @Param("cabinetId") UUID cabinetId,
             @Param("date") LocalDate date,
             @Param("heure") LocalTime heure
     );
