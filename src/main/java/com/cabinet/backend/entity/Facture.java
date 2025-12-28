@@ -1,6 +1,7 @@
 package com.cabinet.backend.entity;
 
 import com.cabinet.backend.enums.ModePaiement;
+import com.cabinet.backend.enums.StatutFacture;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,7 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -28,8 +29,10 @@ public class Facture {
     @Enumerated(EnumType.STRING)
     private ModePaiement modePaiement;
 
-    @Temporal(TemporalType.DATE)
-    private Date dateFacture;
+    @Enumerated(EnumType.STRING)
+    private StatutFacture statut;
+
+    private LocalDate dateFacture;
 
     
 
