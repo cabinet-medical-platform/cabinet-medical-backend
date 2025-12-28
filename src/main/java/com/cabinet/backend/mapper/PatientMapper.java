@@ -1,6 +1,7 @@
 package com.cabinet.backend.mapper;
 
 import com.cabinet.backend.dto.CreatePatientRequest;
+import com.cabinet.backend.dto.PatientDto;
 import com.cabinet.backend.dto.PatientResponseDTO;
 import com.cabinet.backend.entity.Cabinet;
 import com.cabinet.backend.entity.Patient;
@@ -112,11 +113,22 @@ public class PatientMapper {
         entity.setTypeMutuelle(dto.getTypeMutuelle());
         entity.setTel(dto.getTel());
     }
-    public PatientDTO toDto(Patient patient) {
+    public PatientDto toPatientDto(Patient patient) {
         if (patient == null) {
             return null;
         }
-        return PatientDTO.builder()
+
+        String derniereVisiteStr = null;
+        if (patient.getRendezVous() != null) {
+            derniereVisiteStr = patient.getRendezVous().stream()
+                    .filter(r -> r.getStatut() == StatutRdv.REALISEE)
+                    .map(RendezVous::getDateRV)
+                    .max(Comparator.naturalOrder())
+                    .map(LocalDate::toString)
+                    .orElse(null);
+        }
+
+        return PatientDto.builder()
                 .id(patient.getId())
                 .nom(patient.getNom())
                 .prenom(patient.getPrenom())
@@ -124,11 +136,12 @@ public class PatientMapper {
                 .dateNaissance(patient.getDateNaissance())
                 .tel(patient.getTel())
                 .sexe(patient.getSexe())
+                .dernierVisite(derniereVisiteStr)
                 .dossierMedicalId(patient.getDossierMedical() != null ? patient.getDossierMedical().getIdDossier() : null)
                 .build();
     }
 
-    public Patient toEntity(PatientDTO dto) {
+    public Patient toEntity(PatientDto dto) {
         if (dto == null) {
             return null;
         }

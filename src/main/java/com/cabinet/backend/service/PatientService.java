@@ -1,8 +1,10 @@
 package com.cabinet.backend.service;
 
 import com.cabinet.backend.dto.CreatePatientRequest;
+import com.cabinet.backend.dto.PatientDto;
 import com.cabinet.backend.dto.PatientResponseDTO;
 import com.cabinet.backend.dto.PatientStatsDTO;
+import com.cabinet.backend.dto.PatientStatsMedecinDTO;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -35,11 +37,11 @@ public interface PatientService {
        =============================== */
 
     PatientStatsDTO getStats();
-    List<PatientDTO> getAll();
-    PatientDTO getById(UUID id);
-    PatientDTO add(PatientDTO dto);
-    PatientDTO update(UUID id, PatientDTO dto);
-    void delete(UUID id);
-    List<PatientDTO> searchPatients(String query);
-    PatientStatsDTO getPatientStats();
+    List<PatientDto> getAllMedecin();
+    PatientDto getByIdMedecin(UUID id);
+    PatientDto addMedecin(PatientDto dto);
+    PatientDto updateMedecin(UUID id, PatientDto dto);
+    void deleteMedecin(UUID id);
+    List<PatientDto> searchPatientsMedecin(String query);
+    PatientStatsMedecinDTO getPatientStats();
 }

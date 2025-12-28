@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,7 +21,9 @@ public interface FactureRepository extends JpaRepository<Facture, UUID> {
     @Query("""
         SELECT COUNT(f) > 0
         FROM Facture f
-        WHERE f.rendezVous.idRendezVous = :rdvId
+        JOIN f.consultation c
+        JOIN c.rendezVous r
+        WHERE r.idRendezVous = :rdvId
     """)
     boolean existsFactureByRendezVousId(
             @Param("rdvId") UUID rdvId
@@ -38,8 +40,9 @@ public interface FactureRepository extends JpaRepository<Facture, UUID> {
     @Query("""
         SELECT f
         FROM Facture f
-        JOIN f.rendezVous r
-        JOIN r.patient p
+        JOIN f.consultation c
+        JOIN c.dossierMedical dm
+        JOIN dm.patient p
         WHERE LOWER(p.nom) LIKE LOWER(CONCAT('%', :q, '%'))
            OR LOWER(p.prenom) LIKE LOWER(CONCAT('%', :q, '%'))
            OR p.cin LIKE CONCAT('%', :q, '%')
@@ -67,8 +70,8 @@ public interface FactureRepository extends JpaRepository<Facture, UUID> {
           AND f.dateFacture BETWEEN :start AND :end
     """)
     BigDecimal sumRevenusDuMois(
-            @Param("start") Date start,
-            @Param("end") Date end
+            @Param("start") LocalDate start,
+            @Param("end") LocalDate end
     );
 
     /* ==================================================

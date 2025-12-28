@@ -21,6 +21,7 @@ public class DossierMedicalMapper {
             last = d.getHistoriqueConsultations().stream()
                     .map(Consultation::getDateConsultation)
                     .filter(java.util.Objects::nonNull)
+                    .map(date -> new java.sql.Date(date.getTime()).toLocalDate())
                     .max(java.time.LocalDate::compareTo)
                     .orElse(null);
         } else {
@@ -61,11 +62,11 @@ public class DossierMedicalMapper {
     private List<ConsultationSummaryDTO> mapConsultations(List<Consultation> consultations) {
         if (consultations == null) return java.util.Collections.emptyList();
         return consultations.stream()
-                .sorted(Comparator.comparing(Consultation::getDateConsultation, Comparator.nullsLast(java.time.LocalDate::compareTo)).reversed())
+                .sorted(Comparator.comparing(Consultation::getDateConsultation, Comparator.nullsLast(java.util.Date::compareTo)).reversed())
                 .map(c -> ConsultationSummaryDTO.builder()
                         .idConsultation(c.getIdConsultation())
                         .type(c.getType())
-                        .dateConsultation(c.getDateConsultation())
+                        .dateConsultation(c.getDateConsultation() != null ? new java.sql.Date(c.getDateConsultation().getTime()).toLocalDate() : null)
                         .diagnostic(c.getDiagnostic())
                         .traitement(c.getTraitement())
                         .build())

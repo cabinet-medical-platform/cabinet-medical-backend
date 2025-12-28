@@ -28,34 +28,12 @@ public class PatientController {
 
     @Autowired
     private PatientRepository patientRepository;
-    public PatientController(PatientService service) {
-        this.service = service;
+
+    public PatientController(PatientService patientService, PatientRepository patientRepository) {
+        this.patientService = patientService;
+        this.patientRepository = patientRepository;
     }
 
-    @GetMapping
-    public List<PatientDTO> getAll() {
-        return service.getAll();
-    }
-
-    @GetMapping("/{id}")
-    public PatientDTO getById(@PathVariable UUID id) {
-        return service.getById(id);
-    }
-
-    @PostMapping
-    public PatientDTO add(@RequestBody PatientDTO dto) {
-        return service.add(dto);
-    }
-
-    @PutMapping("/{id}")
-    public PatientDTO update(@PathVariable UUID id, @RequestBody PatientDTO dto) {
-        return service.update(id, dto);
-    }
-
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable UUID id) {
-        service.delete(id);
-    }
     /* ===============================
        PATIENTS (LISTE)
        =============================== */

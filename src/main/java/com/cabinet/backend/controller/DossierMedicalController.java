@@ -58,7 +58,8 @@ public class DossierMedicalController {
         return ConsultationSummaryDTO.builder()
                 .idConsultation(consultation.getIdConsultation())
                 .type(consultation.getType())
-                .dateConsultation(consultation.getDateConsultation())
+                .dateConsultation(consultation.getDateConsultation() != null ?
+                        new java.sql.Date(consultation.getDateConsultation().getTime()).toLocalDate() : null)
                 .diagnostic(consultation.getDiagnostic())
                 .traitement(consultation.getTraitement())
                 .build();

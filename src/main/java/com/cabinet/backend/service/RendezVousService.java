@@ -3,6 +3,7 @@ package com.cabinet.backend.service;
 import com.cabinet.backend.dto.CreateRendezVousRequest;
 import com.cabinet.backend.dto.RendezVousDTO;
 import com.cabinet.backend.dto.RendezVousStatsDTO;
+import com.cabinet.backend.dto.RendezVousStatsMedecinDTO;
 import com.cabinet.backend.dto.UpdateRendezVousRequest;
 import com.cabinet.backend.entity.RendezVous;
 import com.cabinet.backend.enums.StatutRdv;
@@ -28,5 +29,5 @@ public interface RendezVousService {
 
     void delete(UUID rdvId);
     List<RendezVousDTO> getHistoriqueRendezVous(LocalDate start, LocalDate end, StatutRdv statut);
-    RendezVousStatsDTO getRendezVousStats();
+    RendezVousStatsMedecinDTO getRendezVousStats();
 }

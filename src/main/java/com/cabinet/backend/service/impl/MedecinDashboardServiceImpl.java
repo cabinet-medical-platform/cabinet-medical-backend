@@ -146,7 +146,7 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
 
         Consultation c = new Consultation();
         c.setType(TypeConsultation.CONSULTATION);
-        c.setDateConsultation(java.time.LocalDate.now());
+        c.setDateConsultation(java.sql.Date.valueOf(java.time.LocalDate.now()));
         c.setMedecin(n.getMedecin());
         if (n.getPatient() != null) {
             DossierMedical dm = n.getPatient().getDossierMedical();
@@ -171,22 +171,22 @@ public class MedecinDashboardServiceImpl implements MedecinDashboardService {
     }
 
     @Override
-    public List<PatientDTO> getPatients() {
+    public List<PatientDto> getPatients() {
         Medecin medecin = currentMedecin();
         if (medecin == null) return List.of();
         List<Consultation> consultations = consultationRepository.findByMedecinIdOrderByDateConsultationDesc(medecin.getId());
-        Map<UUID, PatientDTO> map = new HashMap<>();
+        Map<UUID, PatientDto> map = new HashMap<>();
         for (Consultation c : consultations) {
-            PatientDTO dto = patientDashboardMapper.toDtoFromConsultation(c);
+            PatientDto dto = patientDashboardMapper.toDtoFromConsultation(c);
             if (dto != null && dto.getId() != null) {
                 map.put(dto.getId(), dto);
             }
         }
-        return map.values().stream().sorted(Comparator.comparing(PatientDTO::getNom)).collect(Collectors.toList());
+        return map.values().stream().sorted(Comparator.comparing(PatientDto::getNom)).collect(Collectors.toList());
     }
 
     @Override
-    public List<PatientDTO> searchPatients(String query) {
+    public List<PatientDto> searchPatients(String query) {
         return getPatients().stream()
                 .filter(p -> p.getNom().toLowerCase().contains(query.toLowerCase()) || p.getCin().toLowerCase().contains(query.toLowerCase()))
                 .collect(Collectors.toList());

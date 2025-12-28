@@ -97,6 +97,9 @@ public interface PatientRepository extends JpaRepository<Patient, UUID> {
             "OR LOWER(p.cin) LIKE CAST(:query as string))")
     List<Patient> searchPatients(@Param("cabinetId") UUID cabinetId, @Param("query") String query);
 
+    @Query("SELECT DISTINCT p FROM Patient p JOIN p.dossierMedical dm JOIN dm.historiqueConsultations c WHERE c.medecin.id = :medecinId")
+    List<Patient> findPatientsByMedecinId(@Param("medecinId") UUID medecinId);
+
     long countByCabinetId(UUID cabinetId);
 
     long countByCabinetIdAndDossierMedical_DateCreationBetween(UUID cabinetId, LocalDate start, LocalDate end);

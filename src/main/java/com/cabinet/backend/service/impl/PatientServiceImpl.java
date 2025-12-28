@@ -1,13 +1,13 @@
 package com.cabinet.backend.service.impl;
 
-import com.cabinet.backend.dto.CreatePatientRequest;
-import com.cabinet.backend.dto.PatientResponseDTO;
-import com.cabinet.backend.dto.PatientStatsDTO;
+import com.cabinet.backend.dto.*;
 import com.cabinet.backend.entity.Cabinet;
 import com.cabinet.backend.entity.Medecin;
 import com.cabinet.backend.entity.Patient;
 import com.cabinet.backend.enums.StatutRdv;
+import com.cabinet.backend.mapper.PatientMapper;
 import com.cabinet.backend.repository.CabinetRepository;
+import com.cabinet.backend.repository.MedecinRepository;
 import com.cabinet.backend.repository.PatientRepository;
 import com.cabinet.backend.repository.RendezVousRepository;
 import com.cabinet.backend.service.PatientService;
@@ -34,26 +34,56 @@ public class PatientServiceImpl implements PatientService {
     private final PatientRepository patientRepository;
     private final RendezVousRepository rendezVousRepository;
     private final CabinetRepository cabinetRepository;
+    private final MedecinRepository medecinRepository;
+    private final com.cabinet.backend.repository.SecretaireRepository secretaireRepository;
+    private final PatientMapper patientMapper;
 
     public PatientServiceImpl(
             PatientRepository patientRepository,
             RendezVousRepository rendezVousRepository,
-            CabinetRepository cabinetRepository
+            CabinetRepository cabinetRepository,
+            MedecinRepository medecinRepository,
+            com.cabinet.backend.repository.SecretaireRepository secretaireRepository,
+            PatientMapper patientMapper
     ) {
         this.patientRepository = patientRepository;
         this.rendezVousRepository = rendezVousRepository;
         this.cabinetRepository = cabinetRepository;
+        this.medecinRepository = medecinRepository;
+        this.secretaireRepository = secretaireRepository;
+        this.patientMapper = patientMapper;
     }
 
     /* ===============================
-       CABINET (mono-cabinet)
+       CABINET (Contextual)
        =============================== */
     private Cabinet getCurrentCabinet() {
-        return cabinetRepository.findAll()
-                .stream()
-                .findFirst()
-                .orElseThrow(() ->
-                        new RuntimeException("Aucun cabinet trouvé"));
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+             // Fallback pour les tests ou contextes hors sécurité (déconseillé en prod)
+             return cabinetRepository.findAll().stream().findFirst()
+                     .orElseThrow(() -> new RuntimeException("Aucun cabinet trouvé"));
+        }
+
+        String email = auth.getName();
+
+        // 1. Est-ce un Médecin ?
+        var medecin = medecinRepository.findByEmail(email);
+        if (medecin.isPresent()) {
+            return medecin.get().getCabinet();
+        }
+
+        // 2. Est-ce une Secrétaire ?
+        var secretaire = secretaireRepository.findByEmail(email);
+        if (secretaire.isPresent()) {
+            return secretaire.get().getCabinet();
+        }
+
+        // 3. Fallback (Admin ou autre)
+        // Pour l'instant, on garde le comportement par défaut (premier cabinet)
+        // Mais idéalement, un Admin ne devrait pas créer de patient sans contexte
+        return cabinetRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new RuntimeException("Aucun cabinet trouvé pour cet utilisateur"));
     }
 
     /* ===============================
@@ -280,29 +310,29 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
-    public List<PatientDTO> getAll() {
+    public List<PatientDto> getAllMedecin() {
         Medecin medecin = currentMedecin();
         if (medecin == null) return List.of();
 
-        return patientRepository.findByCabinetId(medecin.getCabinet().getId())
+        return patientRepository.findPatientsByMedecinId(medecin.getId())
                 .stream()
-                .map(patientMapper::toDto)
+                .map(patientMapper::toPatientDto)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public PatientDTO getById(UUID id) {
+    public PatientDto getByIdMedecin(UUID id) {
         Medecin medecin = currentMedecin();
         if (medecin == null) return null;
 
         return patientRepository.findById(id)
                 .filter(p -> p.getCabinet().getId().equals(medecin.getCabinet().getId()))
-                .map(patientMapper::toDto)
+                .map(patientMapper::toPatientDto)
                 .orElse(null);
     }
 
     @Override
-    public PatientDTO add(PatientDTO dto) {
+    public PatientDto addMedecin(PatientDto dto) {
         Medecin medecin = currentMedecin();
         if (medecin == null) return null;
 
@@ -310,11 +340,11 @@ public class PatientServiceImpl implements PatientService {
         patient.setCabinet(medecin.getCabinet());
 
         com.cabinet.backend.entity.Patient saved = patientRepository.save(patient);
-        return patientMapper.toDto(saved);
+        return patientMapper.toPatientDto(saved);
     }
 
     @Override
-    public PatientDTO update(UUID id, PatientDTO dto) {
+    public PatientDto updateMedecin(UUID id, PatientDto dto) {
         Medecin medecin = currentMedecin();
         if (medecin == null) return null;
 
@@ -329,12 +359,12 @@ public class PatientServiceImpl implements PatientService {
                     existing.setSexe(dto.getSexe());
                     return patientRepository.save(existing);
                 })
-                .map(patientMapper::toDto)
+                .map(patientMapper::toPatientDto)
                 .orElse(null);
     }
 
     @Override
-    public void delete(UUID id) {
+    public void deleteMedecin(UUID id) {
         Medecin medecin = currentMedecin();
         if (medecin == null) return;
 
@@ -344,19 +374,19 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
-    public List<PatientDTO> searchPatients(String query) {
+    public List<PatientDto> searchPatientsMedecin(String query) {
         Medecin medecin = currentMedecin();
         if (medecin == null) return List.of();
 
         return patientRepository.searchPatients(medecin.getCabinet().getId(), "%" + query.toLowerCase() + "%")
                 .stream()
-                .map(patientMapper::toDto)
+                .map(patientMapper::toPatientDto)
                 .collect(Collectors.toList());
     }
     @Override
-    public PatientStatsDTO getPatientStats() {
+    public PatientStatsMedecinDTO getPatientStats() {
         Medecin medecin = currentMedecin();
-        if (medecin == null) return new PatientStatsDTO();
+        if (medecin == null) return new PatientStatsMedecinDTO();
 
         UUID cabinetId = medecin.getCabinet().getId();
 
@@ -385,7 +415,7 @@ public class PatientServiceImpl implements PatientService {
         genderMap.put("HOMME", patientRepository.countByCabinetIdAndSexe(cabinetId, "H"));
         genderMap.put("FEMME", patientRepository.countByCabinetIdAndSexe(cabinetId, "F"));
 
-        return PatientStatsDTO.builder()
+        return PatientStatsMedecinDTO.builder()
                 .totalPatients(total)
                 .nouveauxPatientsMois(newThisMonth)
                 .croissance(growth)

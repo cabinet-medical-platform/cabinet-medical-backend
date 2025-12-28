@@ -11,8 +11,8 @@ public interface MedecinDashboardService {
     List<NotificationDTO> getNotifications();
     NotificationDTO markNotificationLu(java.util.UUID notificationId);
     ConsultationStartDTO examinerNotification(java.util.UUID notificationId);
-    List<PatientDTO> getPatients();
-    List<PatientDTO> searchPatients(String query);
+    List<PatientDto> getPatients();
+    List<PatientDto> searchPatients(String query);
     ActiviteMoisDTO getActiviteMois();
     MedecinProfileDTO getProfile();
 }

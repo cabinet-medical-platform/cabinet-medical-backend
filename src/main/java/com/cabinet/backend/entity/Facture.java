@@ -1,6 +1,7 @@
 package com.cabinet.backend.entity;
 
 import com.cabinet.backend.enums.ModePaiement;
+import com.cabinet.backend.enums.StatutFacture;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,6 +28,9 @@ public class Facture {
 
     @Enumerated(EnumType.STRING)
     private ModePaiement modePaiement;
+
+    @Enumerated(EnumType.STRING)
+    private StatutFacture statut;
 
     private LocalDate dateFacture;
 

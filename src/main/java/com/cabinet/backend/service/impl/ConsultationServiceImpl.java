@@ -39,7 +39,12 @@ public class ConsultationServiceImpl implements ConsultationService {
 
         DossierMedical dossier = patient.getDossierMedical();
         if (dossier == null) {
-             throw new RuntimeException("Dossier Medical not found for patient");
+            // Create a new DossierMedical if none exists
+            dossier = DossierMedical.builder()
+                    .patient(patient)
+                    .build();
+            dossier = dossierMedicalRepository.save(dossier);
+            patient.setDossierMedical(dossier);
         }
 
         // Determine TypeConsultation from RendezVous
@@ -61,7 +66,7 @@ public class ConsultationServiceImpl implements ConsultationService {
 
         Consultation consultation = Consultation.builder()
                 .type(typeConsultation)
-                .dateConsultation(LocalDate.now())
+                .dateConsultation(java.sql.Date.valueOf(LocalDate.now()))
                 .examenClinique(dto.getExamenClinique())
                 .examSupplementaire(dto.getExamSupplementaire())
                 .diagnostic(dto.getDiagnostic())

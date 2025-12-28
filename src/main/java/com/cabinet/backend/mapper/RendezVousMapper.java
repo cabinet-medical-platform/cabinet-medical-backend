@@ -13,7 +13,14 @@ public class RendezVousMapper {
         java.time.LocalDateTime dateHeure = (rv.getDateRV() != null && rv.getHeureRdv() != null) ? rv.getDateRV().atTime(rv.getHeureRdv()) : null;
         String nomPatient = rv.getPatient() != null ? rv.getPatient().getNom() + " " + rv.getPatient().getPrenom() : "";
         String cin = rv.getPatient() != null ? rv.getPatient().getCin() : "";
-        String type = rv.getConsultation() != null && rv.getConsultation().getType() != null ? rv.getConsultation().getType().name() : TypeConsultation.CONSULTATION.name();
+        String type;
+        if (rv.getConsultation() != null && rv.getConsultation().getType() != null) {
+            type = rv.getConsultation().getType().name();
+        } else if (rv.getMotif() != null) {
+            type = rv.getMotif().name();
+        } else {
+            type = TypeConsultation.CONSULTATION.name();
+        }
         String statut = rv.getStatut() != null ? rv.getStatut().name() : "";
         String motif = rv.getMotif() != null ? rv.getMotif().name() : "";
         boolean urgent = isUrgent(rv);

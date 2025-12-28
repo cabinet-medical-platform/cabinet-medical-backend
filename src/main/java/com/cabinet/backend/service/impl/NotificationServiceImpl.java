@@ -31,7 +31,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public List<NotificationDTO> getNotificationsMedecin() {
+    public List<NotificationDTO> getAll() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
         Medecin medecin = medecinRepository.findAll().stream()
@@ -43,5 +43,13 @@ public class NotificationServiceImpl implements NotificationService {
                 .stream()
                 .map(notificationMapper::toDto)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public void markAsRead(java.util.UUID id) {
+        notificationRepository.findById(id).ifPresent(n -> {
+            n.setLue(true);
+            notificationRepository.save(n);
+        });
     }
 }

@@ -65,7 +65,7 @@ public class MedecinDashboardController {
     }
 
     @GetMapping("/rendez-vous/stats")
-    public RendezVousStatsDTO getRendezVousStats() {
+    public RendezVousStatsMedecinDTO getRendezVousStats() {
         return rendezVousService.getRendezVousStats();
     }
 
@@ -75,17 +75,17 @@ public class MedecinDashboardController {
     }
 
     @GetMapping("/patients")
-    public List<PatientDTO> patients() {
-        return patientService.getAll();
+    public List<PatientDto> patients() {
+        return patientService.getAllMedecin();
     }
 
     @GetMapping("/patients/search")
-    public List<PatientDTO> search(@RequestParam("query") String query) {
-        return patientService.searchPatients(query);
+    public List<PatientDto> search(@RequestParam("query") String query) {
+        return patientService.searchPatientsMedecin(query);
     }
 
     @GetMapping("/patients/stats")
-    public PatientStatsDTO patientStats() {
+    public PatientStatsMedecinDTO patientStats() {
         return patientService.getPatientStats();
     }
 

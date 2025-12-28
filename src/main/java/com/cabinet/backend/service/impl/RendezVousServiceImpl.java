@@ -2,12 +2,13 @@ package com.cabinet.backend.service.impl;
 
 import com.cabinet.backend.dto.CreateRendezVousRequest;
 import com.cabinet.backend.dto.RendezVousDTO;
-import com.cabinet.backend.dto.RendezVousStatsDTO;
+import com.cabinet.backend.dto.RendezVousStatsMedecinDTO;
 import com.cabinet.backend.dto.UpdateRendezVousRequest;
 import com.cabinet.backend.entity.Cabinet;
 import com.cabinet.backend.entity.Medecin;
 import com.cabinet.backend.entity.Patient;
 import com.cabinet.backend.entity.RendezVous;
+import com.cabinet.backend.entity.Secretaire;
 import com.cabinet.backend.enums.MotifRendezVous;
 import com.cabinet.backend.enums.StatutRdv;
 import com.cabinet.backend.mapper.RendezVousMapper;
@@ -38,26 +39,36 @@ public class RendezVousServiceImpl implements RendezVousService {
     private final RendezVousRepository rendezVousRepository;
     private final CabinetRepository cabinetRepository;
     private final SecretaireRepository secretaireRepository;
+    private final MedecinRepository medecinRepository;
+    private final RendezVousMapper rendezVousMapper;
 
     /* ================= UTIL ================= */
 
     private Cabinet getCurrentCabinet() {
-        // 1. Essayer de récupérer le cabinet du secrétaire connecté
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated()) {
-            String email = auth.getName();
-            var secretaireOpt = secretaireRepository.findByEmail(email);
-            if (secretaireOpt.isPresent()) {
-                return secretaireOpt.get().getCabinet();
-            }
+        if (auth == null || !auth.isAuthenticated()) {
+             // Fallback pour les tests ou contextes hors sécurité
+             return cabinetRepository.findAll().stream().findFirst()
+                     .orElseThrow(() -> new RuntimeException("Aucun cabinet trouvé"));
         }
 
-        // 2. Fallback
-        return cabinetRepository.findAll()
-                .stream()
-                .findFirst()
-                .orElseThrow(() ->
-                        new RuntimeException("Aucun cabinet trouvé en base"));
+        String email = auth.getName();
+
+        // 1. Est-ce un Médecin ?
+        var medecin = medecinRepository.findByEmail(email);
+        if (medecin.isPresent()) {
+            return medecin.get().getCabinet();
+        }
+
+        // 2. Est-ce une Secrétaire ?
+        var secretaire = secretaireRepository.findByEmail(email);
+        if (secretaire.isPresent()) {
+            return secretaire.get().getCabinet();
+        }
+
+        // 3. Fallback
+        return cabinetRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new RuntimeException("Aucun cabinet trouvé pour cet utilisateur"));
     }
 
     private RendezVous getRdv(UUID id) {
@@ -72,6 +83,24 @@ public class RendezVousServiceImpl implements RendezVousService {
     public RendezVous createPatientAndRdv(CreateRendezVousRequest request) {
 
         Cabinet cabinet = getCurrentCabinet();
+        
+        // Récupérer le médecin associé au cabinet
+        Medecin medecin = cabinet.getMedecin();
+        if (medecin == null) {
+            // Tentative de récupération via repository si le lien lazy est null
+            medecin = medecinRepository.findAll().stream()
+                    .filter(m -> m.getCabinet().getId().equals(cabinet.getId()))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        // Récupérer la secrétaire connectée (si applicable)
+        Secretaire secretaire = null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()) {
+            String email = auth.getName();
+            secretaire = secretaireRepository.findByEmail(email).orElse(null);
+        }
 
         // PATIENT (existant ou nouveau)
         Patient patient = patientRepository.findByCin(request.getCin())
@@ -108,6 +137,8 @@ public class RendezVousServiceImpl implements RendezVousService {
         RendezVous rdv = RendezVous.builder()
                 .patient(patient)
                 .cabinet(cabinet)
+                .medecin(medecin)
+                .secretaire(secretaire)
                 .dateRV(request.getDateRV())
                 .heureRdv(heure)
                 .motif(MotifRendezVous.valueOf(request.getMotif()))
@@ -204,16 +235,6 @@ public class RendezVousServiceImpl implements RendezVousService {
     public void delete(UUID rdvId) {
         rendezVousRepository.deleteById(rdvId);
     }
-    private final MedecinRepository medecinRepository;
-    private final RendezVousMapper rendezVousMapper;
-
-    public RendezVousServiceImpl(RendezVousRepository rendezVousRepository,
-                                 MedecinRepository medecinRepository,
-                                 RendezVousMapper rendezVousMapper) {
-        this.rendezVousRepository = rendezVousRepository;
-        this.medecinRepository = medecinRepository;
-        this.rendezVousMapper = rendezVousMapper;
-    }
 
     private Medecin currentMedecin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -234,9 +255,9 @@ public class RendezVousServiceImpl implements RendezVousService {
     }
 
     @Override
-    public RendezVousStatsDTO getRendezVousStats() {
+    public RendezVousStatsMedecinDTO getRendezVousStats() {
         Medecin medecin = currentMedecin();
-        if (medecin == null) return new RendezVousStatsDTO();
+        if (medecin == null) return new RendezVousStatsMedecinDTO();
 
         long total = rendezVousRepository.countByMedecinId(medecin.getId());
         long today = rendezVousRepository.countByMedecinIdAndDateRV(medecin.getId(), LocalDate.now());
@@ -249,7 +270,7 @@ public class RendezVousServiceImpl implements RendezVousService {
 
         double taux = total == 0 ? 0.0 : (double) realised / total * 100;
 
-        return RendezVousStatsDTO.builder()
+        return RendezVousStatsMedecinDTO.builder()
                 .totalRdv(total)
                 .rdvAujourdhui(today)
                 .rdvAvenir(upcoming)
