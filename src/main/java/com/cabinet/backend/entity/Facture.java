@@ -29,16 +29,37 @@ public class Facture {
     @Enumerated(EnumType.STRING)
     private ModePaiement modePaiement;
 
-    @Enumerated(EnumType.STRING)
-    private StatutFacture statut;
-
     private LocalDate dateFacture;
-
-    
 
     @OneToOne
     @JoinColumn(name = "consultation_id", unique = true)
     private Consultation consultation;
 
-    
+    @Transient
+    public String getNomPatient() {
+        return (consultation != null
+                && consultation.getDossierMedical() != null
+                && consultation.getDossierMedical().getPatient() != null)
+                ? consultation.getDossierMedical().getPatient().getNom()
+                : "";
+    }
+
+    @Transient
+    public String getPrenomPatient() {
+        return (consultation != null
+                && consultation.getDossierMedical() != null
+                && consultation.getDossierMedical().getPatient() != null)
+                ? consultation.getDossierMedical().getPatient().getPrenom()
+                : "";
+    }
+
+    @Transient
+    public String getCINPatient() {
+        return (consultation != null
+                && consultation.getDossierMedical() != null
+                && consultation.getDossierMedical().getPatient() != null)
+                ? consultation.getDossierMedical().getPatient().getCin()
+                : "";
+    }
+
 }
