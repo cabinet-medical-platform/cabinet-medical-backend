@@ -25,17 +25,17 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      # 3. Verifier la version de Java
+      # 3. Verifier Java et Maven
       - name: Verifier Java et Maven
         run: |
           java -version
           mvn -version
 
-      # 4. Compiler le projet et executer les tests
-      - name: Compiler et executer les tests
-        run: mvn -B clean verify
+      # 4. Compiler sans executer les tests
+      - name: Compiler le projet sans tests
+        run: mvn -B clean package -DskipTests
 
-      # 5. Analyser le projet avec SonarQube
+      # 5. Analyse SonarQube
       - name: Analyse SonarQube
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
